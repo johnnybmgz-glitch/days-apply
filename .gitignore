@@ -1,0 +1,14 @@
+# Personal data and keys, created by the app on first run
+data.json
+config.json
+
+# Build output
+build/
+dist/
+DaysApply.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

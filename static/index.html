@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Days Apply</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="alternate icon" type="image/x-icon" href="/logo.ico">
+<style>
+  :root{
+    --bp-navy:#16324F; --bp-navy-deep:#0F2036; --bp-navy-light:#1E4269;
+    --paper:#EDF2F6; --paper-line:#C7D4DE;
+    --ink:#16232F; --ink-muted:#5A6E7F;
+    --sky:#EAF3FA; --sky-muted:#8CA9BF;
+    --amber:#DE9A3C; --amber-dark:#C2801F;
+    --green:#4F9B78; --red:#C0524A;
+    --radius:7px;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html, body{ margin:0; padding:0; }
+  body{
+    font-family:var(--sans); color:var(--sky);
+    background-color: var(--bp-navy);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(234,243,250,.05) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, rgba(234,243,250,.05) 0 1px, transparent 1px 24px);
+    min-height:100vh; padding:28px 16px 48px;
+  }
+  .wrap{ max-width:1160px; margin:0 auto; position:relative; z-index:1; }
+  .generate-grid{ display:block; }
+
+  .bg-slideshow{ position:fixed; inset:0; z-index:0; overflow:hidden; }
+  .bg-layer{ position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 2.2s ease; }
+  .bg-layer.active{ opacity:1; }
+  .bg-layer.bg-layer-logo{ background-size:96px; background-repeat:no-repeat; }
+  .bg-overlay{ position:absolute; inset:0; background:rgba(15,32,54,.82); }
+  .bg-photos-preview{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .bg-photo-thumb{ position:relative; width:72px; height:52px; border-radius:5px; overflow:hidden; border:1px solid var(--paper-line); }
+  .bg-photo-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .bg-photo-remove{ position:absolute; top:2px; right:2px; background:rgba(22,35,47,.75); color:#fff; border:none; border-radius:3px; width:16px; height:16px; font-size:11px; line-height:1; cursor:pointer; padding:0; }
+  .col-left, .col-right{ min-width:0; }
+
+  .titleblock{ border:1px solid rgba(234,243,250,.25); border-radius:var(--radius); overflow:hidden; margin-bottom:18px; background:rgba(15,32,54,.35); position:relative; }
+  .titleblock-main{ padding:18px 20px 14px; }
+  .brand-row{ display:flex; align-items:center; gap:10px; }
+  .brand-logo{ border-radius:8px; flex:none; }
+  .titleblock-main h1{ margin:0; font-size:1.5rem; letter-spacing:.02em; font-weight:700; color:var(--sky); }
+  .tagline{ margin:0; color:var(--sky-muted); font-size:.92rem; }
+  .tagline-motto{ font-family:'Georgia','Times New Roman',serif; font-size:.88rem; letter-spacing:.04em; text-transform:uppercase; color:var(--sky); border-left:2px solid var(--amber); padding-left:10px; }
+  .tagline-motto em{ font-style:normal; color:var(--amber); font-weight:600; }
+  .titleblock-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; border-top:1px solid rgba(234,243,250,.2); }
+  .tb-cell{ padding:9px 14px; display:flex; flex-direction:column; gap:2px; border-left:1px solid rgba(234,243,250,.15); }
+  .tb-cell:first-child{ border-left:none; }
+  .tb-label{ font-family:var(--mono); font-size:.62rem; text-transform:uppercase; letter-spacing:.09em; color:var(--sky-muted); }
+  .tb-value{ font-family:var(--mono); font-size:.78rem; color:var(--sky); }
+  .tb-status{ color:var(--green); }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .tab{ flex:1; min-width:96px; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px 12px; background:rgba(15,32,54,.35); border:1px solid rgba(234,243,250,.2); border-radius:var(--radius); color:var(--sky-muted); font-family:var(--mono); font-size:.78rem; text-transform:uppercase; letter-spacing:.07em; cursor:pointer; }
+  .tab-dot{ width:7px; height:7px; border-radius:50%; background:var(--sky-muted); flex:none; }
+  .tab.active{ background:#0B1622; color:var(--sky); border-color:var(--amber); }
+  .email-howto{ background:var(--paper); border:1px solid var(--paper-line); border-radius:6px; padding:10px 14px; margin-bottom:12px; font-size:.82rem; color:var(--ink); line-height:1.6; }
+  .email-howto ol{ margin:6px 0; padding-left:20px; }
+  .email-howto code{ background:#fff; border:1px solid var(--paper-line); border-radius:3px; padding:0 4px; font-family:var(--mono); font-size:.85em; }
+  .howto-link{ font-family:var(--mono); font-size:.85em; color:var(--amber-dark); background:#fff; border:1px solid var(--paper-line); border-radius:3px; padding:0 4px; text-decoration:none; cursor:pointer; }
+  .howto-link:hover{ border-color:var(--amber); text-decoration:underline; }
+  .scan-status{ display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--ink); background:#FBEEDB; border:1px solid #EBCB94; border-radius:5px; padding:8px 12px; margin-top:10px; }
+  .spinner{ width:14px; height:14px; border:2px solid #EBCB94; border-top-color:#C2801F; border-radius:50%; flex:none; animation:spin 0.8s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .quicklinks{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .quicklinks a{ font-size:.82rem; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--paper-line); border-radius:14px; padding:6px 12px; text-decoration:none; }
+  .custom-link-chip{ display:inline-flex; align-items:center; gap:2px; background:var(--paper); border:1px solid var(--amber); border-radius:14px; padding-right:4px; }
+  .custom-link-chip a{ border:none; background:none; padding:6px 4px 6px 12px; }
+  .custom-link-remove{ background:none; border:none; color:var(--ink-muted); font-size:.95rem; cursor:pointer; padding:2px 6px; line-height:1; }
+  .custom-link-remove:hover{ color:var(--red); }
+  .inbox-link{ display:inline-block; font-size:.85rem; font-weight:700; color:#fff; background:var(--bp-navy); border-radius:8px; padding:9px 16px; text-decoration:none; }
+  .inbox-link:hover{ background:var(--amber-dark); }
+  .quicklinks a:hover{ border-color:var(--amber); }
+
+  .work-widget{ position:absolute; right:10px; top:10px; z-index:5; display:flex; flex-direction:column; align-items:center; gap:2px; background:rgba(15,32,54,.55); border:1px solid rgba(234,243,250,.2); border-radius:8px; padding:5px 8px 4px; }
+  .work-figure{ position:relative; width:44px; height:40px; opacity:.5; transition:opacity .3s ease; }
+  .work-widget.busy .work-figure{ opacity:1; }
+  .work-head{ position:absolute; left:15px; top:0; width:14px; height:14px; border-radius:50%; background:var(--amber); transform-origin:70% 100%; transform:rotate(16deg); transition:transform .4s ease; }
+  .work-widget.busy .work-head{ transform:rotate(0deg); animation:bob 1.1s ease-in-out infinite; }
+  .work-body{ position:absolute; left:12px; top:13px; width:20px; height:14px; border-radius:5px 5px 3px 3px; background:var(--sky); }
+  .work-desk{ position:absolute; left:2px; top:30px; width:40px; height:4px; border-radius:2px; background:var(--sky-muted); }
+  .work-hand{ position:absolute; top:24px; width:5px; height:5px; border-radius:50%; background:var(--amber); }
+  .work-hand-l{ left:14px; }
+  .work-hand-r{ left:25px; }
+  .work-widget.busy .work-hand-l{ animation:tap .5s ease-in-out infinite; }
+  .work-widget.busy .work-hand-r{ animation:tap .5s ease-in-out infinite .25s; }
+  @keyframes tap{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-1.5px); } }
+  .work-zzz{ position:absolute; left:26px; top:-2px; font-family:var(--mono); font-size:7px; color:var(--sky-muted); opacity:0; }
+  .work-widget:not(.busy) .work-zzz{ animation:zzz 2.4s ease-in infinite; }
+  .work-widget:not(.busy) .work-zzz-2{ animation-delay:.5s; left:31px; top:-6px; font-size:6px; }
+  .work-widget.busy .work-zzz{ display:none; }
+  @keyframes zzz{ 0%{ opacity:0; transform:translateY(0); } 25%{ opacity:.8; } 100%{ opacity:0; transform:translateY(-8px); } }
+  .work-label{ font-family:var(--mono); font-size:.6rem; text-transform:uppercase; letter-spacing:.06em; color:var(--sky-muted); }
+  .work-widget.busy .work-label{ color:var(--green); }
+  .tab.active .tab-dot{ background:var(--green); }
+  .badge{ font-family:var(--mono); font-size:.68rem; background:var(--amber); color:var(--ink); border-radius:10px; padding:0 6px; min-width:16px; text-align:center; }
+
+  .panel{ background:var(--paper); border-radius:var(--radius); padding:16px; }
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  .card{ background:#fff; border:1px solid var(--paper-line); border-radius:var(--radius); padding:14px; margin-bottom:14px; }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .card label{ font-size:.78rem; font-weight:600; color:var(--ink); text-transform:uppercase; letter-spacing:.04em; }
+  .save-status{ font-family:var(--mono); font-size:.72rem; color:var(--green); }
+
+  textarea, input[type=text], input[type=url], input[type=password]{ width:100%; font-family:var(--sans); font-size:.92rem; color:var(--ink); background:var(--paper); border:1px solid var(--paper-line); border-radius:5px; padding:9px 10px; resize:vertical; }
+  textarea{ margin-top:6px; line-height:1.45; }
+  input[type=text], input[type=url], input[type=password]{ margin-top:4px; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }
+  .field label{ display:block; margin-bottom:0; }
+  .url-field{ margin-bottom:10px; }
+  .provider-row{ display:flex; flex-direction:column; gap:8px; margin:4px 0 10px; }
+  .provider-choice{ display:flex; align-items:center; gap:8px; font-size:.88rem; font-weight:400; text-transform:none; letter-spacing:normal; color:var(--ink); cursor:pointer; }
+  .provider-choice input{ width:auto; margin:0; }
+  .url-row{ display:flex; gap:8px; align-items:center; }
+  .url-row input{ flex:1; }
+  #jobPosting{ margin-top:6px; margin-bottom:0; }
+  label[for=jobPosting]{ display:block; margin-top:2px; }
+
+  .card-foot{ display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+
+  .manual-disclosure{ margin-top:14px; border-top:1px solid var(--paper-line); padding-top:10px; }
+  .manual-disclosure summary{ cursor:pointer; font-size:.85rem; color:var(--ink-muted); font-weight:500; list-style:none; }
+  .manual-disclosure summary::-webkit-details-marker{ display:none; }
+  .manual-disclosure summary::before{ content:'▸ '; }
+  .manual-disclosure[open] summary::before{ content:'▾ '; }
+  .manual-disclosure summary:hover{ color:var(--ink); }
+  .manual-disclosure > div{ margin-top:12px; }
+  .manual-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .email-results-disclosure{ margin-top:10px; }
+  .email-results-disclosure summary{ cursor:pointer; font-size:.85rem; color:var(--ink); font-weight:600; list-style:none; padding:4px 0; }
+  .email-results-disclosure summary::-webkit-details-marker{ display:none; }
+  .email-results-disclosure summary::before{ content:'▸ '; color:var(--ink-muted); }
+  .email-results-disclosure[open] summary::before{ content:'▾ '; }
+  .email-results-list{ margin-top:8px; }
+  .manual-section{ margin-top:16px; padding-top:12px; border-top:1px solid var(--paper-line); }
+  .manual-section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .manual-section-head label{ font-size:.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-muted); }
+  .manual-entry{ background:var(--paper); border:1px solid var(--paper-line); border-radius:6px; padding:10px; margin-bottom:8px; position:relative; }
+  .manual-entry-remove{ position:absolute; top:6px; right:6px; background:none; border:none; color:var(--ink-muted); font-size:1rem; cursor:pointer; line-height:1; padding:2px 5px; }
+  .manual-entry-remove:hover{ color:var(--red); }
+  .manual-entry-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
+  .manual-entry input, .manual-entry textarea{ width:100%; font-family:var(--sans); font-size:.85rem; padding:6px 8px; border:1px solid var(--paper-line); border-radius:4px; }
+  .manual-entry textarea{ resize:vertical; }
+  @media (max-width:520px){ .manual-grid, .manual-entry-row{ grid-template-columns:1fr; } }
+  .hint{ font-size:.78rem; color:var(--ink-muted); }
+
+  .sig-row{ display:flex; align-items:center; gap:14px; margin-top:6px; flex-wrap:wrap; }
+  .sig-preview-wrap{ width:64px; height:40px; border:1px solid var(--paper-line); border-radius:5px; background:var(--paper); align-items:center; justify-content:center; overflow:hidden; flex:none; }
+  .sig-preview-wrap img{ max-width:100%; max-height:100%; }
+  .sig-controls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  input[type=file]{ font-size:.8rem; color:var(--ink-muted); max-width:230px; }
+
+  .btn{ font-family:var(--sans); font-size:.86rem; font-weight:600; padding:9px 16px; border-radius:5px; border:1px solid transparent; cursor:pointer; }
+  .btn-primary{ background:var(--amber); color:var(--ink); }
+  .btn-primary:hover{ background:var(--amber-dark); }
+  .btn-primary:disabled{ opacity:.6; cursor:progress; }
+  .btn-secondary{ background:var(--bp-navy); color:var(--sky); }
+  .btn-secondary:hover{ background:var(--bp-navy-light); }
+  .btn-ghost{ background:transparent; color:var(--ink); border-color:var(--paper-line); }
+  .btn-ghost:hover{ background:var(--paper); }
+  .btn-sm{ padding:6px 12px; font-size:.78rem; }
+  .btn-copy{ font-family:var(--mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; background:var(--paper); color:var(--ink); border:1px solid var(--paper-line); border-radius:4px; padding:4px 9px; cursor:pointer; }
+  .btn-copy:hover{ background:var(--paper-line); }
+
+  .error-msg{ color:var(--red); font-size:.82rem; margin:8px 0 0; }
+
+  .stats{ display:flex; gap:10px; flex-wrap:wrap; }
+  .stat{ background:#fff; border:1px solid var(--paper-line); border-radius:var(--radius); padding:8px 14px; font-size:.82rem; color:var(--ink); }
+  .stat strong{ font-size:1.05rem; }
+
+  .stats-dash{ display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:14px; }
+  .stat-card{ margin-bottom:0; text-align:center; }
+  .stat-big{ display:flex; flex-direction:column; gap:2px; }
+  .funnel-row{ display:flex; align-items:center; justify-content:space-between; gap:6px; margin:6px 0 8px; }
+  .funnel-step{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .funnel-step strong{ font-size:1.5rem; color:var(--bp-navy); line-height:1.1; }
+  .funnel-step span{ font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-muted); }
+  .funnel-arrow{ color:var(--paper-line); font-size:1.1rem; flex:none; }
+  .stat-big strong{ font-size:2.1rem; color:var(--bp-navy); line-height:1.1; }
+  .stat-big span{ font-size:.76rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); }
+  .stat-bars{ display:flex; flex-direction:column; gap:9px; }
+  .stat-bar-row{ display:grid; grid-template-columns:120px 1fr 34px; align-items:center; gap:8px; }
+  .stat-bar-label{ font-size:.8rem; color:var(--ink); }
+  .stat-bar-track{ height:8px; background:var(--paper); border-radius:4px; overflow:hidden; }
+  .stat-bar-fill{ height:100%; background:var(--amber); border-radius:4px; min-width:2px; transition:width .4s ease; }
+  .stat-bar-count{ font-size:.8rem; color:var(--ink-muted); text-align:right; }
+  .donut-row{ display:flex; align-items:center; gap:16px; }
+  .donut-svg{ width:120px; height:120px; flex:none; }
+  .donut-legend{ display:flex; flex-direction:column; gap:6px; flex:1; }
+  .donut-legend-row{ display:flex; align-items:center; gap:7px; font-size:.8rem; color:var(--ink); }
+  .donut-legend-dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+  .donut-legend-count{ margin-left:auto; color:var(--ink-muted); }
+  .donut-empty{ font-size:.82rem; color:var(--ink-muted); }
+  .activity-svg{ width:100%; height:120px; }
+  .activity-bar{ fill:var(--amber); }
+  .activity-bar-empty{ fill:var(--paper-line); }
+  .activity-axis{ stroke:var(--paper-line); stroke-width:1; }
+  .activity-label{ font-size:8px; fill:var(--ink-muted); font-family:var(--sans); }
+  .queue-header{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:18px 0 10px; }
+  .queue-header label{ font-size:.78rem; font-weight:600; color:var(--sky); text-transform:uppercase; letter-spacing:.04em; }
+  .queue-item{ background:#fff; border:1px solid var(--paper-line); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px; }
+  .qi-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .qi-title-block{ display:flex; flex-direction:column; gap:3px; }
+  .qi-title{ font-size:.9rem; color:var(--ink); font-weight:600; }
+  .qi-title span{ font-weight:400; color:var(--ink-muted); }
+  .qi-link{ font-size:.76rem; color:var(--amber-dark); font-weight:600; text-decoration:none; }
+  .qi-date{ font-size:.72rem; color:var(--ink-muted); }
+  .qi-source{ display:inline-block; width:fit-content; font-size:.7rem; font-weight:600; border-radius:10px; padding:2px 8px; }
+  .qi-source-email{ background:#E4F2EB; color:var(--green); }
+  .qi-source-manual{ background:var(--paper); color:var(--ink-muted); }
+  .qi-visa-warn{ background:#FBEEDB; color:#8A5A16; border:1px solid #EBCB94; border-radius:5px; padding:6px 10px; font-size:.8rem; margin-top:10px; }
+  .qi-link:hover{ text-decoration:underline; }
+  .qi-actions{ display:flex; gap:8px; align-items:center; flex:none; }
+  .qi-status{ font-family:var(--mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.06em; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .qi-status-pending{ background:#EEF2F5; color:var(--ink-muted); }
+  .qi-status-generating{ background:#FBEEDB; color:var(--amber-dark); }
+  .qi-status-ready{ background:#E4F2EB; color:var(--green); }
+  .qi-status-error{ background:#F7E4E2; color:var(--red); }
+  .qi-tags-label{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); font-weight:600; margin-top:10px; }
+  .qi-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .qi-tag{ background:var(--paper); border:1px solid var(--paper-line); color:var(--ink); font-size:.72rem; padding:3px 10px; border-radius:12px; }
+  .qi-body{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+  .qi-col-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; gap:8px; }
+  .qi-col-head span{ font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); font-weight:600; }
+  .qi-col-actions{ display:flex; gap:6px; flex:none; }
+  .qi-output{ display:block; width:100%; white-space:pre-wrap; font-family:var(--sans); font-size:.83rem; line-height:1.5; color:var(--ink); height:200px; overflow-y:auto; background:var(--paper); border:1px solid var(--paper-line); border-radius:5px; padding:8px 10px; resize:vertical; }
+  .qi-posting{ margin-top:10px; }
+  .qi-email-compose{ margin-top:10px; background:var(--paper); border:1px solid var(--paper-line); border-radius:5px; padding:10px 12px; }
+  .qi-email-compose summary{ cursor:pointer; font-size:.82rem; font-weight:600; color:var(--ink); }
+  .qi-mini-label{ display:block; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-muted); font-weight:600; margin-top:8px; }
+  .qi-mini-input{ display:block; width:100%; font-family:var(--sans); font-size:.85rem; color:var(--ink); background:#fff; border:1px solid var(--paper-line); border-radius:4px; padding:6px 8px; margin-top:3px; }
+  .qi-mini-textarea{ resize:vertical; line-height:1.4; }
+  .help-steps{ margin:6px 0 12px; padding-left:20px; color:var(--ink); font-size:.9rem; line-height:1.7; }
+  .help-steps li{ margin-bottom:6px; }
+  .help-p{ color:var(--ink); font-size:.9rem; line-height:1.7; margin:0 0 10px; }
+  .help-p:last-child{ margin-bottom:0; }
+  .help-p code{ background:var(--paper); border:1px solid var(--paper-line); border-radius:3px; padding:1px 5px; font-family:var(--mono); font-size:.85em; }
+  .job-board-list{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .job-board-link{ display:flex; flex-direction:column; gap:2px; background:var(--paper); border:1px solid var(--paper-line); border-radius:5px; padding:8px 10px; text-decoration:none; color:var(--ink); }
+  .job-board-link:hover{ border-color:var(--amber); }
+  .job-board-link strong{ font-size:.86rem; }
+  .job-board-link span{ font-size:.76rem; color:var(--ink-muted); }
+  @media (max-width:520px){ .job-board-list{ grid-template-columns:1fr; } }
+  .qi-posting summary{ cursor:pointer; font-size:.76rem; color:var(--ink-muted); font-weight:600; }
+  .qi-posting-edit{ display:block; width:100%; font-family:var(--sans); font-size:.82rem; line-height:1.45; color:var(--ink); background:var(--paper); border:1px solid var(--paper-line); border-radius:5px; padding:8px 10px; margin-top:6px; resize:vertical; }
+  .qi-sig{ max-height:32px; margin-top:6px; }
+  .qi-error-msg{ color:var(--red); font-size:.8rem; margin-top:8px; }
+  .qi-foot{ margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
+
+  .table-card{ padding:0; overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; font-size:.86rem; }
+  thead th{ text-align:left; font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-muted); padding:10px 12px; border-bottom:1px solid var(--paper-line); white-space:nowrap; }
+  tbody td{ padding:9px 12px; border-bottom:1px solid var(--paper-line); color:var(--ink); vertical-align:middle; }
+  tbody tr:last-child td{ border-bottom:none; }
+  .table-link{ color:var(--ink); text-decoration:underline; text-decoration-color:var(--paper-line); }
+  .table-link:hover{ color:var(--amber-dark); }
+  .status-select{ font-family:var(--sans); font-size:.82rem; padding:4px 6px; border-radius:4px; border:1px solid var(--paper-line); background:var(--paper); color:var(--ink); }
+  .btn-delete{ background:transparent; border:none; color:var(--ink-muted); font-size:1.05rem; line-height:1; cursor:pointer; padding:2px 6px; }
+  .btn-delete:hover{ color:var(--red); }
+  .empty-state{ text-align:center; color:var(--ink-muted); font-size:.86rem; padding:28px 16px; margin:0; }
+
+  .foot{ text-align:center; color:var(--sky-muted); font-size:.76rem; margin-top:16px; padding:0 8px; }
+
+  :focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
+
+  @media (min-width:860px){
+    .generate-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  }
+
+  @media (max-width:520px){
+    .row2{ grid-template-columns:1fr; }
+    .qi-body{ grid-template-columns:1fr; }
+    .titleblock-grid{ grid-template-columns:1fr; }
+    .tb-cell{ border-left:none; border-top:1px solid rgba(234,243,250,.15); }
+    .tb-cell:first-child{ border-top:none; }
+  }
+</style>
+</head>
+<body>
+<div id="bgSlideshow" class="bg-slideshow">
+  <div id="bgLayerA" class="bg-layer"></div>
+  <div id="bgLayerB" class="bg-layer"></div>
+  <div class="bg-overlay"></div>
+</div>
+<div class="wrap">
+  <header class="titleblock">
+    <div id="workWidget" class="work-widget" title="Idle">
+      <div class="work-figure">
+        <div class="work-head"></div>
+        <div class="work-body"></div>
+        <div class="work-hand work-hand-l"></div>
+        <div class="work-hand work-hand-r"></div>
+        <div class="work-desk"></div>
+        <span class="work-zzz work-zzz-1">z</span>
+        <span class="work-zzz work-zzz-2">z</span>
+      </div>
+      <span class="work-label">Idle</span>
+    </div>
+    <div class="titleblock-main">
+      <div class="brand-row">
+        <img src="/logo.svg" alt="" class="brand-logo" width="40" height="40">
+        <h1>Days&nbsp;Apply</h1>
+      </div>
+      <p class="tagline tagline-motto">Whatever the path, once chosen: <em>dedicate your heart.</em></p>
+    </div>
+    <div class="titleblock-grid">
+      <div class="tb-cell"><span class="tb-label">Profile</span><span class="tb-value" id="tbProfileTag">Job seeker</span></div>
+      <div class="tb-cell"><span class="tb-label">Rev.</span><span class="tb-value">2.0 — Python</span></div>
+      <div class="tb-cell"><span class="tb-label">Status</span><span class="tb-value tb-status" id="globalStatus">● Ready</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="generate" role="tab" aria-selected="true" type="button"><span class="tab-dot"></span>Generate</button>
+    <button class="tab" data-tab="tracker" role="tab" aria-selected="false" type="button"><span class="tab-dot"></span>Tracker<span class="badge" id="trackerCount"></span></button>
+    <button class="tab" data-tab="contacts" role="tab" aria-selected="false" type="button"><span class="tab-dot"></span>Contacts</button>
+    <button class="tab" data-tab="settings" role="tab" aria-selected="false" type="button"><span class="tab-dot"></span>Settings</button>
+    <button class="tab" data-tab="help" role="tab" aria-selected="false" type="button"><span class="tab-dot"></span>Help</button>
+  </nav>
+
+  <main class="panel">
+    <section id="generateView" class="view active">
+      <div class="generate-grid">
+      <div class="col-left">
+      <div class="card">
+        <div class="card-head">
+          <label>Master CV</label>
+          <span id="saveStatus" class="save-status" aria-live="polite"></span>
+        </div>
+        <label for="profileTag" style="display:block; margin-bottom:4px;">Profile tag (shown at the top of the app)</label>
+        <input type="text" id="profileTag" placeholder="e.g. Elec. Eng · Honours, Marketing · Grad, Nurse · RN" style="margin-bottom:14px;">
+
+        <div id="cvDocumentPanel">
+          <label for="cvDocumentInput" style="display:block; margin-bottom:4px;">Upload your CV (PDF or Word)</label>
+          <input type="file" id="cvDocumentInput" accept=".pdf,.docx">
+          <div id="cvDocumentStatus" class="hint" style="margin-top:6px;"></div>
+          <details class="qi-posting" id="cvDocumentPreviewWrap" style="display:none;">
+            <summary>View extracted text</summary>
+            <textarea id="cvDocumentPreview" rows="6" readonly></textarea>
+          </details>
+          <span class="hint">Text-based files work best — a scanned image of a CV won't extract cleanly. Single-column layouts extract most reliably.</span>
+        </div>
+
+        <details class="manual-disclosure" id="cvManualDisclosure">
+          <summary>✏️ Prefer to fill this in manually instead?</summary>
+          <div id="cvManualPanel">
+          <div class="manual-grid">
+            <div class="field"><label for="cvName">Full name</label><input type="text" id="cvName" placeholder="Jane Doe"></div>
+            <div class="field"><label for="cvTagline">Title / tagline</label><input type="text" id="cvTagline" placeholder="Electrical Engineering Graduate"></div>
+            <div class="field"><label for="cvPhone">Phone</label><input type="text" id="cvPhone" placeholder="+27 ..."></div>
+            <div class="field"><label for="cvEmail">Email</label><input type="text" id="cvEmail" placeholder="you@email.com"></div>
+            <div class="field"><label for="cvLocation">Location</label><input type="text" id="cvLocation" placeholder="Cape Town, South Africa"></div>
+            <div class="field"><label for="cvNationality">Nationality (optional)</label><input type="text" id="cvNationality" placeholder="Leave blank to omit"></div>
+          </div>
+
+          <label for="cvProfile" style="display:block; margin-top:10px;">Profile summary</label>
+          <textarea id="cvProfile" rows="4" placeholder="A few sentences introducing your background."></textarea>
+
+          <div class="manual-section">
+            <div class="manual-section-head"><label>Education & certifications</label><button class="btn-copy manual-add" data-section="education" type="button">+ Add</button></div>
+            <div id="educationList"></div>
+          </div>
+
+          <div class="manual-section">
+            <div class="manual-section-head"><label>Work experience</label><button class="btn-copy manual-add" data-section="experience" type="button">+ Add</button></div>
+            <div id="experienceList"></div>
+          </div>
+
+          <div class="manual-section">
+            <div class="manual-section-head"><label>Academic / personal projects</label><button class="btn-copy manual-add" data-section="projects" type="button">+ Add</button></div>
+            <div id="projectsList"></div>
+          </div>
+
+          <div class="manual-section">
+            <div class="manual-section-head"><label>Skills</label><button class="btn-copy manual-add" data-section="skills" type="button">+ Add category</button></div>
+            <div id="skillsList"></div>
+          </div>
+
+          <div class="manual-section">
+            <div class="manual-section-head"><label>Languages</label><button class="btn-copy manual-add" data-section="languages" type="button">+ Add</button></div>
+            <div id="languagesList"></div>
+          </div>
+          </div>
+        </details>
+
+        <div id="letterDocumentPanel" style="margin-top:18px;">
+          <label for="letterDocumentInput" style="display:block; margin-bottom:4px;">Upload a reference cover letter (PDF or Word)</label>
+          <input type="file" id="letterDocumentInput" accept=".pdf,.docx">
+          <div id="letterDocumentStatus" class="hint" style="margin-top:6px;"></div>
+        </div>
+        <details class="manual-disclosure" id="letterManualDisclosure">
+          <summary>✏️ Prefer to type it in instead?</summary>
+          <div id="letterManualPanel">
+          <label for="refLetter">Reference letter (optional)</label>
+          <textarea id="refLetter" rows="5" placeholder="Paste a cover letter you like — the tone and style will be reused, the content will always be adapted to each posting."></textarea>
+          </div>
+        </details>
+
+        <div class="card-foot">
+          <button id="saveCvBtn" class="btn btn-ghost" type="button">Save</button>
+          <span class="hint">Saved to data.json, on this computer.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label for="signatureInput">Signature (optional)</label></div>
+        <div class="sig-row">
+          <div id="sigPreviewWrap" class="sig-preview-wrap" style="display:none;"><img id="sigPreview" alt="Signature preview"></div>
+          <div class="sig-controls">
+            <input type="file" id="signatureInput" accept="image/*">
+            <button id="removeSigBtn" class="btn-copy" type="button" style="display:none;">Remove</button>
+          </div>
+        </div>
+        <span class="hint">Used if a posting asks for a scanned signature.</span>
+      </div>
+      </div>
+
+      <div class="col-right">
+      <div class="card">
+        <div class="row2">
+          <div class="field"><label for="company">Company</label><input type="text" id="company" placeholder="E.g. Eskom"></div>
+          <div class="field"><label for="role">Role</label><input type="text" id="role" placeholder="E.g. Graduate Electrical Engineer"></div>
+        </div>
+        <div class="field url-field">
+          <label for="jobUrl">Posting link (optional)</label>
+          <div class="url-row">
+            <input type="url" id="jobUrl" placeholder="https://...">
+            <button id="fetchUrlBtn" class="btn btn-ghost btn-sm" type="button">Fetch</button>
+          </div>
+          <span id="fetchMsg" class="hint"></span>
+        </div>
+        <div class="field url-field">
+          <label for="applyEmail">Application email (optional)</label>
+          <input type="text" id="applyEmail" placeholder="jobs@company.com">
+        </div>
+        <label for="jobPosting">Posting text</label>
+        <textarea id="jobPosting" rows="7" placeholder="Paste the full text of the listing here..."></textarea>
+        <div class="card-foot">
+          <button id="addQueueBtn" class="btn btn-primary" type="button">Add to queue</button>
+          <span class="hint">Generates automatically once added.</span>
+        </div>
+        <p id="errorMsg" class="error-msg" role="alert"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Quick links</label></div>
+        <div id="mailQuickLinkRow" style="display:none; margin-bottom:10px;">
+          <a href="#" data-url="" id="mailQuickLink" class="inbox-link">📬 Open my inbox ↗</a>
+        </div>
+        <div class="quicklinks" id="quicklinks">
+          <a href="https://www.linkedin.com/jobs" data-url="https://www.linkedin.com/jobs" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="https://www.indeed.com" data-url="https://www.indeed.com" rel="noopener noreferrer">Indeed ↗</a>
+          <a href="https://www.pnet.co.za" data-url="https://www.pnet.co.za" rel="noopener noreferrer">PNet ↗</a>
+          <a href="https://www.careers24.com" data-url="https://www.careers24.com" rel="noopener noreferrer">Careers24 ↗</a>
+          <a href="https://www.jobmail.co.za" data-url="https://www.jobmail.co.za" rel="noopener noreferrer">JobMail ↗</a>
+          <a href="https://www.glassdoor.com" data-url="https://www.glassdoor.com" rel="noopener noreferrer">Glassdoor ↗</a>
+          <a href="https://www.prosple.com" data-url="https://www.prosple.com" rel="noopener noreferrer">Prosple ↗</a>
+          <a href="https://remoteafrica.io" data-url="https://remoteafrica.io" rel="noopener noreferrer">RemoteAfrica ↗</a>
+          <a href="https://www.myjobmag.co.za" data-url="https://www.myjobmag.co.za" rel="noopener noreferrer">MyJobMag ↗</a>
+          <a href="https://wellfound.com" data-url="https://wellfound.com" rel="noopener noreferrer">Wellfound ↗</a>
+          <a href="https://jobglance.app" data-url="https://jobglance.app" rel="noopener noreferrer">JobGlance ↗</a>
+          <a href="https://andela.com" data-url="https://andela.com" rel="noopener noreferrer">Andela ↗</a>
+          <span id="customLinksRow"></span>
+        </div>
+        <details class="manual-disclosure" id="addLinkDisclosure" style="margin-top:8px;">
+          <summary>+ Add your own link</summary>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <div class="field" style="flex:1; min-width:140px;"><label for="customLinkName">Name</label><input type="text" id="customLinkName" placeholder="e.g. Vodacom Careers"></div>
+            <div class="field" style="flex:2; min-width:200px;"><label for="customLinkUrl">Link</label><input type="text" id="customLinkUrl" placeholder="vodacom.com/careers"></div>
+            <button id="addCustomLinkBtn" class="btn btn-ghost btn-sm" type="button">Add</button>
+          </div>
+          <span class="hint" id="customLinkMsg"></span>
+        </details>
+        <div class="card-foot" style="margin-top:10px;">
+          <button id="closeRightPaneBtn" class="btn btn-ghost btn-sm" type="button">✕ Close site — show photos</button>
+        </div>
+        <span class="hint">Splits the screen — Days Apply on one side, the site on the other. Closing the app closes these too. Browse and log in normally, copy what interests you, paste it below.</span>
+        <p id="quicklinksMsg" class="error-msg" role="status"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>From your emails</label></div>
+        <div class="card-foot" style="margin-top:0;">
+          <button id="scanEmailBtn" class="btn btn-ghost" type="button">🔍 Search my emails</button>
+          <span class="hint">Scans the last 14 days for postings (LinkedIn, Indeed...). Configure your email in Settings first.</span>
+        </div>
+        <div id="scanStatus" class="scan-status" style="display:none;"><span class="spinner"></span> Scanning your inbox now — this can take up to a minute…</div>
+        <p id="scanMsg" class="error-msg" role="status"></p>
+        <div id="emailResults"></div>
+      </div>
+      </div>
+      </div>
+
+      <div class="queue-header">
+        <label>Queue</label>
+        <div class="stats" id="queueStats"></div>
+        <button id="generateAllBtn" class="btn btn-ghost btn-sm" type="button" style="display:none;">Generate all</button>
+      </div>
+      <div id="queueList"></div>
+      <p id="queueEmpty" class="empty-state">Nothing in the queue yet. Add a posting above to get started.</p>
+    </section>
+
+    <section id="trackerView" class="view">
+      <div class="stats-dash">
+        <div class="card stat-card">
+          <div class="stat-big"><strong id="statTotal">0</strong><span>Total sent</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-big"><strong id="statToday">0</strong><span>Today</span></div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-big"><strong id="statWeek">0</strong><span>This week</span></div>
+        </div>
+      </div>
+
+      <div class="stats-dash">
+        <div class="card">
+          <div class="card-head">
+            <label>Email pipeline</label>
+            <button id="statsRescanBtn" class="btn btn-ghost btn-sm" type="button">↻ Check now</button>
+          </div>
+          <div class="funnel-row">
+            <div class="funnel-step"><strong id="statEmailDetected">0</strong><span>Detected</span></div>
+            <div class="funnel-arrow">→</div>
+            <div class="funnel-step"><strong id="statEmailPrepared">0</strong><span>Prepared</span></div>
+            <div class="funnel-arrow">→</div>
+            <div class="funnel-step"><strong id="statEmailSent">0</strong><span>Sent</span></div>
+          </div>
+          <span class="hint" id="statEmailsFoundLabel">Not checked yet</span>
+        </div>
+        <div class="card">
+          <div class="card-head"><label>Manual pipeline</label></div>
+          <div class="funnel-row">
+            <div class="funnel-step"><strong id="statManualPrepared">0</strong><span>Prepared</span></div>
+            <div class="funnel-arrow">→</div>
+            <div class="funnel-step"><strong id="statManualSent">0</strong><span>Sent</span></div>
+          </div>
+          <span class="hint">Postings you pasted or fetched yourself, not from an email scan.</span>
+        </div>
+      </div>
+
+      <div class="stats-dash">
+        <div class="card">
+          <div class="card-head"><label>Responses received</label></div>
+          <div class="funnel-row">
+            <div class="funnel-step"><strong id="statNoResponse">0</strong><span>No response yet</span></div>
+            <div class="funnel-step"><strong id="statPositive">0</strong><span>Positive</span></div>
+            <div class="funnel-step"><strong id="statNegative">0</strong><span>Negative</span></div>
+          </div>
+          <span class="hint" id="statResponseRate">Based on the status you set for each application in the table below — update it as replies come in.</span>
+        </div>
+      </div>
+
+      <div class="stats-dash">
+        <div class="card">
+          <div class="card-head"><label>By status</label></div>
+          <div class="donut-row">
+            <svg id="statusDonut" viewBox="0 0 200 200" class="donut-svg"></svg>
+            <div id="statusLegend" class="donut-legend"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><label>Last 14 days</label></div>
+          <svg id="activityChart" viewBox="0 0 320 140" class="activity-svg"></svg>
+        </div>
+      </div>
+
+      <div class="stats-dash">
+        <div class="card">
+          <div class="card-head"><label>By status (detail)</label></div>
+          <div id="statusBars" class="stat-bars"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><label>By source</label></div>
+          <div id="sourceBars" class="stat-bars"></div>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <table id="trackerTable">
+          <thead><tr><th>Company</th><th>Role</th><th>Date</th><th>Status</th><th></th></tr></thead>
+          <tbody id="trackerBody"></tbody>
+        </table>
+        <p id="emptyState" class="empty-state">Nothing yet. Generate your first application in the <strong>Generate</strong> tab.</p>
+      </div>
+    </section>
+
+    <section id="contactsView" class="view">
+      <div class="card">
+        <div class="card-head"><label>New contact</label></div>
+        <div class="row2">
+          <div class="field"><label for="contactName">Name</label><input type="text" id="contactName" placeholder="E.g. Jane Doe"></div>
+          <div class="field"><label for="contactEmail">Email</label><input type="text" id="contactEmail" placeholder="jane@company.com"></div>
+        </div>
+        <label for="contactNotes">Note (context, how you know them)</label>
+        <textarea id="contactNotes" rows="2" placeholder="E.g. Hires engineering interns at Eskom"></textarea>
+        <div class="card-foot"><button id="addContactBtn" class="btn btn-primary" type="button">Add</button></div>
+      </div>
+      <div id="contactsList"></div>
+      <p id="contactsEmpty" class="empty-state">No contacts yet.</p>
+    </section>
+
+    <section id="settingsView" class="view">
+      <div class="card">
+        <div class="card-head">
+          <label>AI generator</label>
+          <span id="providerStatus" class="save-status" aria-live="polite"></span>
+        </div>
+        <div class="provider-row">
+          <label class="provider-choice"><input type="radio" name="provider" id="providerGemini" value="gemini"> <strong>Gemini</strong> — free, no card</label>
+          <label class="provider-choice"><input type="radio" name="provider" id="providerAnthropic" value="anthropic"> <strong>Anthropic</strong> — paid, data not reused</label>
+        </div>
+
+        <div id="geminiFields">
+          <div class="email-howto">
+            <strong>Before pasting a key here — get one free (~1 minute):</strong>
+            <ol>
+              <li>Open <a href="https://aistudio.google.com" data-url="https://aistudio.google.com" class="howto-link">aistudio.google.com ↗</a> and sign in with your Google account.</li>
+              <li>In the menu on the left, click <strong>Get API key</strong>.</li>
+              <li>Click <strong>Create API key</strong>.</li>
+              <li>If asked to choose or create a project, accept the default — no card needed.</li>
+              <li>Copy the key it shows you, paste it below.</li>
+            </ol>
+          </div>
+          <input type="password" id="geminiKeyInput" placeholder="Gemini API key (AIza...)">
+          <span class="hint">No card needed for this tier. On this tier, Google may reuse your exchanges to improve its models.</span>
+        </div>
+        <div id="anthropicFields" style="display:none; margin-top:10px;">
+          <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
+          <span class="hint">From console.anthropic.com → API Keys. Paid (~1 cent/generation), data not used for training.</span>
+        </div>
+        <div class="card-foot">
+          <button id="saveProviderBtn" class="btn btn-ghost" type="button">Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <label for="emailAddrInput">Email account (scanning + sending)</label>
+          <span id="emailStatus" class="save-status" aria-live="polite"></span>
+        </div>
+        <div class="email-howto">
+          <strong>Before filling this in — get an app password first (Gmail, ~2 minutes):</strong>
+          <ol>
+            <li>Open <a href="https://myaccount.google.com/security" data-url="https://myaccount.google.com/security" class="howto-link">myaccount.google.com/security ↗</a>, turn on <strong>2-Step Verification</strong> if it isn't already on.</li>
+            <li>Open <a href="https://myaccount.google.com/apppasswords" data-url="https://myaccount.google.com/apppasswords" class="howto-link">myaccount.google.com/apppasswords ↗</a>.</li>
+            <li>Type a name (e.g. "Days Apply"), click <strong>Create</strong>.</li>
+            <li>Google shows a 16-character code in 4 groups — copy it.</li>
+            <li>Paste it below, in "App password" — <u>not</u> your real Google password.</li>
+          </ol>
+          <span class="hint">Outlook/Hotmail: same idea, from <a href="https://account.live.com/proofs/AppPassword" data-url="https://account.live.com/proofs/AppPassword" class="howto-link">account.live.com/proofs/AppPassword ↗</a>. This code can be revoked anytime without changing your real password.</span>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="emailAddrInput">Email address</label><input type="text" id="emailAddrInput" placeholder="you@gmail.com"></div>
+          <div class="field"><label for="emailPassInput">App password</label><input type="password" id="emailPassInput" placeholder="xxxx xxxx xxxx xxxx"></div>
+        </div>
+        <details class="qi-posting">
+          <summary>Advanced: custom IMAP server</summary>
+          <span class="hint" style="display:block; margin:6px 0;">Only needed for providers other than Gmail, Outlook, or Yahoo — those three are detected automatically.</span>
+          <input type="text" id="emailServerInput" placeholder="imap.example.com">
+        </details>
+        <div class="card-foot">
+          <button id="saveEmailBtn" class="btn btn-ghost" type="button">Save</button>
+          <span class="hint">The same credentials are used for reading AND sending. Paste the code exactly as Google shows it — with or without the spaces between groups, both work.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Background photos (optional)</label></div>
+        <input type="file" id="bgPhotosInput" accept="image/*" multiple>
+        <div id="bgPhotosPreview" class="bg-photos-preview"></div>
+        <span class="hint">Add up to 4 photos for a slowly rotating background. Leave empty to keep the plain look.</span>
+      </div>
+    </section>
+
+    <section id="helpView" class="view">
+      <div class="card">
+        <div class="card-head"><label>What this app does</label></div>
+        <p class="help-p"><strong>Local application — your data stays on your machine.</strong> Nothing here is cloud-hosted; everything lives in files on this computer, and the only things that ever leave it are what you explicitly choose to send.</p>
+        <p class="help-p">You keep one full, honest CV — everything you've ever done. For every job posting, the app rewrites a targeted version (same facts, different emphasis) plus a matching cover letter, in seconds. You always read it, edit it if needed, and decide yourself when to send it. Nothing is ever submitted or emailed without you clicking the final button.</p>
+        <p class="help-p">The small figure at the top right is a simple busy indicator — still and dim while nothing is happening, tapping away while a generation, scan, fetch, or send is actually in progress.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Step 1 — Your master CV</label></div>
+        <p class="help-p">In the <strong>Generate</strong> tab, paste everything: education, projects, internships, technical skills, software, languages. Don't try to shorten it — the more it contains, the more the app has to work with. Click <strong>Save</strong>. This is stored in a file called <code>data.json</code> on your computer, nowhere else.</p>
+        <p class="help-p">The app is instructed to never invent anything — no experience, date, or title that isn't in what you pasted here. It only reorders and rephrases what's already true.</p>
+        <p class="help-p">The <strong>reference letter</strong> field is optional: paste a cover letter you've written before and like the sound of, and new letters will copy its tone and structure while still adapting the content to each posting.</p>
+        <p class="help-p">The <strong>profile tag</strong> just above it is yours to fill in however fits — it's what shows at the top of the app instead of a fixed label, so this reads right no matter who's using it.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Step 2 — Choose your AI generator</label></div>
+        <p class="help-p">Go to <strong>Settings</strong>. An "API key" is just a password-like code that lets this app talk to an AI provider on your behalf — separate from any app or website you already use.</p>
+        <p class="help-p"><strong>Gemini</strong> (selected by default) is genuinely free: no card, a daily limit far beyond what you'll ever use. Create a key at aistudio.google.com → "Get API key". The trade-off: Google may use what you send on this free tier to improve its models.</p>
+        <p class="help-p"><strong>Anthropic</strong> is the paid alternative (about 1 cent per generation, never used for training) if you'd rather that for a particular application. Switch between the two anytime — nothing else changes.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Step 3 — Connect your email (optional)</label></div>
+        <p class="help-p">This unlocks two things: scanning your inbox for job alerts, and sending applications straight from the app. Skip this step entirely if you'd rather paste postings manually and send emails yourself — everything else still works.</p>
+        <p class="help-p">If you do connect it, in <strong>Settings</strong>:</p>
+        <ol class="help-steps">
+          <li>Turn on 2-step verification on your Google account if it isn't already (Google Account → Security).</li>
+          <li>Go to myaccount.google.com/apppasswords and create one — a 16-character code made specifically for apps like this one. It is <em>not</em> your real Google password, and you can revoke it anytime without changing your real password.</li>
+          <li>Paste your email address and that app password into Settings. The "IMAP server" field can stay empty for Gmail, Outlook, or Yahoo — the app fills it in automatically.</li>
+        </ol>
+        <p class="help-p">This same app password is used both ways: reading (to scan for postings) and sending (when you use "Send by email"). See the glossary below for what IMAP and SMTP actually mean.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Step 4 — Add a job posting, three ways</label></div>
+        <p class="help-p"><strong>Paste it yourself</strong> — always works, on any site.</p>
+        <p class="help-p"><strong>Paste a link, click Fetch</strong> — the app opens the page itself and pulls the text in. Works for Indeed, PNet, Careers24, and most company career pages. Doesn't work for LinkedIn — its rules explicitly forbid automatic reading, not just automatic applying, and the app respects that rather than working around it.</p>
+        <p class="help-p"><strong>Search my emails</strong> (needs Step 3) — scans your inbox for anything that looks like a job alert from the last 14 days and lists it for you to review. You choose which ones to add — nothing is added on its own.</p>
+        <p class="help-p">Once added, generation starts automatically. If the posting explicitly says the role is limited to South African citizens or residents, you'll see a warning so you don't spend time on it.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Quick links and the split screen</label></div>
+        <p class="help-p">In the Generate tab, clicking any of the eleven site links (LinkedIn, Indeed, your inbox, and the rest) splits Days Apply into two — the app stays on one side, the site opens live on the other, right where you can see it. Log in and browse there exactly as normal; nothing is scraped or automated, it's just a window you can see and use.</p>
+        <p class="help-p">Click a different link any time to swap what's showing on that side — no need to close anything first. When you're done with a site, <strong>"✕ Close site — show photos"</strong> (just above the links) brings that space back to its resting state.</p>
+        <p class="help-p">Closing Days Apply itself closes this side too — there's nothing to remember to shut down separately.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Step 5 — Review, then send</label></div>
+        <p class="help-p">Read the CV and letter in their boxes — you can type directly into them to fix anything. Download either as a PDF, or copy the text.</p>
+        <p class="help-p">If you gave an application email for that posting, "✉ Send by email" opens a small panel with the recipient, subject, and message all editable, with your CV and letter attached as PDF automatically. Clicking <strong>Send now</strong> really sends it, from the account you connected in Step 3.</p>
+        <p class="help-p">Otherwise, the "View posting / Apply" link takes you to the real page — you apply there yourself.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Step 6 — Track everything</label></div>
+        <p class="help-p">Once you've sent an application, click "✓ Sent" to move it into the <strong>Tracker</strong> tab, where you can update its status (interview, rejected, offer) any time.</p>
+        <p class="help-p">The top of that tab keeps a running picture of your progress: total applications, how many today and this week, a chart of where things stand by status, and a day-by-day view of the last two weeks — all filled in automatically as you go, no extra step needed.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Contacts</label></div>
+        <p class="help-p">For people you know personally who hire or make recommendations — not tied to one specific posting. Add their name, email, and a short note, and prepare a short networking email with your CV attached, the same way as for a job application.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Job boards to register on</label></div>
+        <p class="help-p">Register and set up email job alerts on each (daily frequency if offered) — those alerts are exactly what the "Search my emails" feature picks up.</p>
+        <div class="job-board-list">
+          <a class="job-board-link" href="https://www.linkedin.com/jobs" target="_blank" rel="noopener noreferrer"><strong>LinkedIn</strong><span>The essential one — set up alerts here first (Fetch won't work on it, but email alerts do)</span></a>
+          <a class="job-board-link" href="https://www.indeed.com" target="_blank" rel="noopener noreferrer"><strong>Indeed</strong><span>Huge listing volume, and Fetch works on it directly</span></a>
+          <a class="job-board-link" href="https://www.pnet.co.za" target="_blank" rel="noopener noreferrer"><strong>PNet</strong><span>South Africa's largest professional job board</span></a>
+          <a class="job-board-link" href="https://www.careers24.com" target="_blank" rel="noopener noreferrer"><strong>Careers24</strong><span>Broad South African coverage across industries</span></a>
+          <a class="job-board-link" href="https://www.jobmail.co.za" target="_blank" rel="noopener noreferrer"><strong>JobMail</strong><span>900,000+ active monthly users in South Africa</span></a>
+          <a class="job-board-link" href="https://www.glassdoor.com" target="_blank" rel="noopener noreferrer"><strong>Glassdoor</strong><span>Global reach, includes South African listings</span></a>
+          <a class="job-board-link" href="https://www.prosple.com" target="_blank" rel="noopener noreferrer"><strong>Prosple</strong><span>International graduate programmes, filterable by visa sponsorship</span></a>
+          <a class="job-board-link" href="https://remoteafrica.io" target="_blank" rel="noopener noreferrer"><strong>RemoteAfrica</strong><span>Remote roles specifically curated for candidates based in Africa</span></a>
+          <a class="job-board-link" href="https://www.myjobmag.co.za" target="_blank" rel="noopener noreferrer"><strong>MyJobMag</strong><span>Pan-African listings, South African edition</span></a>
+          <a class="job-board-link" href="https://wellfound.com" target="_blank" rel="noopener noreferrer"><strong>Wellfound</strong><span>Global startup roles — filter to "open to your location"</span></a>
+          <a class="job-board-link" href="https://jobglance.app" target="_blank" rel="noopener noreferrer"><strong>JobGlance</strong><span>Aggregator built around visa-sponsorship and worldwide-remote filters</span></a>
+          <a class="job-board-link" href="https://andela.com" target="_blank" rel="noopener noreferrer"><strong>Andela</strong><span>Places African tech talent with global companies remotely — no visa needed (coding skills required)</span></a>
+        </div>
+        <p class="hint" style="margin-top:10px;">Ranked roughly by how much this covers for you, best first. Most are readable automatically via Fetch — LinkedIn is the one confirmed exception. If Fetch fails on a site, paste the text yourself; everything else still works. Milkround, We Work Remotely, Remote OK and Working Nomads were dropped: most of their listings assume the applicant already has UK or US work authorization, which made them poor fits for an international search.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Where everything lives</label></div>
+        <p class="help-p">Two files, next to <code>app.py</code>, created automatically the first time you run it: <code>data.json</code> (your CV, signature, queue, tracker, contacts) and <code>config.json</code> (your API key and email credentials). Nothing here is sent anywhere except: your CV + a posting's text, to your chosen AI provider, to generate documents; and your email credentials, directly to your own provider's servers, to read or send mail. Those two things never mix — see the note above your last message for exactly why.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><label>Glossary</label></div>
+        <p class="help-p"><strong>API key</strong> — a private code that authorizes this app to use an AI provider on your behalf, like a password just for that connection.</p>
+        <p class="help-p"><strong>App password</strong> — a separate, revokable code your email provider generates for a specific app, so you never have to hand over your real account password.</p>
+        <p class="help-p"><strong>IMAP</strong> — the standard way any program reads a mailbox that lives on a server, rather than files stored on your own computer. It's how this app "sees" your inbox to scan for postings.</p>
+        <p class="help-p"><strong>SMTP</strong> — the standard way any program sends an email through your provider's servers. It's what "Send by email" uses.</p>
+        <p class="help-p"><strong>Server</strong> — just the address of the specific machine that handles a service. Gmail's IMAP server is <code>imap.gmail.com</code>; Outlook's is different. The app already knows the common ones, so you rarely need to type this yourself.</p>
+        <p class="help-p"><strong>robots.txt</strong> — a small file every website can publish to tell automated programs what they're allowed to read. LinkedIn's says no; that's the actual, checkable reason the Fetch button won't work there.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Generated documents are drafts — review them before sending. Nothing is submitted automatically, anywhere.</footer>
+</div>
+
+<script>
+(function(){
+  if (window.location.protocol === 'file:') {
+    document.body.innerHTML =
+      '<div style="max-width:520px;margin:60px auto;padding:8px 16px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;">' +
+        '<div style="background:#16324F;border-radius:14px;padding:20px 24px;margin-bottom:16px;">' +
+          '<h1 style="color:#EAF3FA;font-size:1.25rem;margin:0;">This file was opened directly</h1>' +
+        '</div>' +
+        '<div style="background:#fff;border:1px solid #C7D4DE;border-radius:7px;padding:20px 24px;color:#16232F;line-height:1.7;">' +
+          '<p>Days Apply needs to run through Python first — opening <code style="background:#EDF2F6;border-radius:3px;padding:1px 5px;">index.html</code> directly, like a webpage, skips the part that makes it actually work. Nothing is broken, this file was just opened the wrong way.</p>' +
+          '<p><strong>In a terminal, inside the <code style="background:#EDF2F6;border-radius:3px;padding:1px 5px;">days-apply</code> folder:</strong></p>' +
+          '<pre style="background:#EDF2F6;border-radius:5px;padding:10px 14px;overflow-x:auto;">pip install -r requirements.txt' + String.fromCharCode(10) + 'python app.py</pre>' +
+          '<p>Its own window will open automatically. Close this tab.</p>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+  let applications = [];
+  let queue = [];
+  let contacts = [];
+  let bgPhotos = [];
+  let customLinks = [];
+  let cvMode = 'manual';
+  let letterMode = 'manual';
+  let cvDocumentText = '';
+  let letterDocumentText = '';
+  let cvManual = { name:'', tagline:'', phone:'', email:'', location:'', nationality:'', profile:'', education:[], experience:[], projects:[], skills:[], languages:[] };
+  let lastScanCount = null;
+  let lastScanAt = null;
+  let totalEmailsDetected = 0;
+  let bgActiveLayer = 'A';
+  let bgIndex = 0;
+  let bgInterval = null;
+
+  const $ = (id) => document.getElementById(id);
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const statusLabels = { pending:'Pending', generating:'Generating…', ready:'Ready', error:'Error' };
+  const isHttpUrl = (u) => /^https?:\/\//i.test(u || '');
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : str;
+    return d.innerHTML;
+  }
+  function slugify(s){
+    return (s || 'doc').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'doc';
+  }
+  function imgFormatFromDataUrl(dataUrl){
+    const m = /^data:image\/(png|jpeg|jpg)/i.exec(dataUrl || '');
+    if(!m) return 'PNG';
+    return m[1].toLowerCase() === 'jpg' ? 'JPEG' : m[1].toUpperCase();
+  }
+  function isValidEmail(addr){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr || '');
+  }
+  function guessWebmailUrl(addr){
+    const domain = (addr || '').split('@')[1] ? (addr.split('@')[1] || '').toLowerCase() : '';
+    if(!domain) return null;
+    if(domain.includes('gmail')) return 'https://mail.google.com/mail/u/0/#inbox';
+    if(['outlook.com','hotmail.com','live.com','msn.com','outlook.fr'].includes(domain)) return 'https://outlook.live.com/mail/0/inbox';
+    if(domain.includes('yahoo')) return 'https://mail.yahoo.com';
+    return null;
+  }
+  function formatAddedDate(ts){
+    const diffDays = Math.floor((Date.now() - ts) / 86400000);
+    if(diffDays <= 0) return 'today';
+    if(diffDays === 1) return 'yesterday';
+    if(diffDays < 7) return diffDays + ' days ago';
+    return new Date(ts).toLocaleDateString('en-GB');
+  }
+
+  let busyCount = 0;
+  function setBusy(active){
+    busyCount = Math.max(0, busyCount + (active ? 1 : -1));
+    const widget = $('workWidget');
+    const isBusy = busyCount > 0;
+    widget.classList.toggle('busy', isBusy);
+    widget.title = isBusy ? 'Working' : 'Idle';
+    widget.querySelector('.work-label').textContent = isBusy ? 'Working' : 'Idle';
+  }
+
+  let qtBridge = null;
+  (function initQtBridge(){
+    if (typeof qt === 'undefined' || !qt.webChannelTransport) return;
+    const script = document.createElement('script');
+    script.src = 'qrc:///qtwebchannel/qwebchannel.js';
+    script.onload = function(){
+      try{
+        new QWebChannel(qt.webChannelTransport, function(channel){
+          qtBridge = channel.objects.bridge;
+        });
+      }catch(e){}
+    };
+    document.head.appendChild(script);
+  })();
+
+  function openExternal(url){
+    const msg = $('quicklinksMsg');
+    if(msg) msg.textContent = '';
+    if(qtBridge && typeof qtBridge.open_external === 'function'){
+      qtBridge.open_external(url);
+    } else if(window.pywebview && window.pywebview.api && typeof window.pywebview.api.open_external === 'function'){
+      window.pywebview.api.open_external(url).then(result=>{
+        if(result && result.ok === false && msg){
+          msg.textContent = "Couldn't open that window (" + (result.error || 'unknown error') + ') — try again.';
+        }
+      }).catch(()=>{
+        if(msg) msg.textContent = 'Something went wrong opening that window — try again.';
+      });
+    } else if(msg){
+      msg.textContent = "Not available outside the desktop app window.";
+    }
+  }
+  function resetRightPane(){
+    if(qtBridge && typeof qtBridge.show_slideshow === 'function'){
+      qtBridge.show_slideshow();
+    }
+  }
+  const quicklinksEl = $('quicklinks');
+  if(quicklinksEl){
+    quicklinksEl.addEventListener('click', (e)=>{
+      const removeBtn = e.target.closest('.custom-link-remove');
+      if(removeBtn){
+        const id = removeBtn.dataset.id;
+        customLinks = customLinks.filter(l => l.id !== id);
+        renderCustomLinks();
+        saveData({ custom_links: customLinks });
+        return;
+      }
+      const link = e.target.closest('a[data-url]');
+      if(!link) return;
+      e.preventDefault();
+      openExternal(link.dataset.url);
+    });
+  }
+
+  function renderCustomLinks(){
+    $('customLinksRow').innerHTML = customLinks.map(l =>
+      '<span class="custom-link-chip">' +
+        '<a href="' + escapeHtml(l.url) + '" data-url="' + escapeHtml(l.url) + '" rel="noopener noreferrer">' + escapeHtml(l.name) + ' ↗</a>' +
+        '<button class="custom-link-remove" data-id="' + l.id + '" type="button" aria-label="Remove">×</button>' +
+      '</span>'
+    ).join('');
+  }
+
+  $('addCustomLinkBtn').addEventListener('click', async ()=>{
+    const msg = $('customLinkMsg');
+    msg.textContent = '';
+    const name = $('customLinkName').value.trim();
+    let url = $('customLinkUrl').value.trim();
+    if(!name || !url){ msg.textContent = 'Give it a name and a link first.'; return; }
+    if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    try{ new URL(url); }catch(e){ msg.textContent = "That doesn't look like a valid link."; return; }
+    customLinks.push({ id: uid(), name, url });
+    renderCustomLinks();
+    await saveData({ custom_links: customLinks });
+    $('customLinkName').value = '';
+    $('customLinkUrl').value = '';
+    msg.textContent = '✓ Added — click it above like any other link.';
+  });
+
+  $('mailQuickLink').addEventListener('click', (e)=>{
+    e.preventDefault();
+    openExternal(e.currentTarget.dataset.url);
+  });
+  document.addEventListener('click', (e)=>{
+    const link = e.target.closest('a.howto-link[data-url]');
+    if(!link) return;
+    e.preventDefault();
+    openExternal(link.dataset.url);
+  });
+  const closeRightBtn = $('closeRightPaneBtn');
+  if(closeRightBtn){
+    closeRightBtn.addEventListener('click', ()=>{ resetRightPane(); });
+  }
+
+  async function saveData(partial){
+    try{
+      await fetch('/api/data', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(partial) });
+      $('globalStatus').textContent = '● Ready';
+    }catch(e){
+      $('globalStatus').textContent = '● Server unreachable';
+    }
+  }
+
+  async function init(){
+    try{
+      const res = await fetch('/api/data');
+      const data = await res.json();
+      if(data.reference_letter) $('refLetter').value = data.reference_letter;
+      if(data.profile_tag){ $('profileTag').value = data.profile_tag; $('tbProfileTag').textContent = data.profile_tag; }
+      if(data.signature) showSignature(data.signature);
+
+      cvMode = data.cv_mode === 'document' ? 'document' : 'manual';
+      letterMode = data.letter_mode === 'document' ? 'document' : 'manual';
+      cvDocumentText = data.cv_document_text || '';
+      letterDocumentText = data.letter_document_text || '';
+      if(data.cv_manual && typeof data.cv_manual === 'object'){
+        cvManual = Object.assign({ name:'', tagline:'', phone:'', email:'', location:'', nationality:'', profile:'', education:[], experience:[], projects:[], skills:[], languages:[] }, data.cv_manual);
+      }
+      $('cvName').value = cvManual.name || '';
+      $('cvTagline').value = cvManual.tagline || '';
+      $('cvPhone').value = cvManual.phone || '';
+      $('cvEmail').value = cvManual.email || '';
+      $('cvLocation').value = cvManual.location || '';
+      $('cvNationality').value = cvManual.nationality || '';
+      $('cvProfile').value = cvManual.profile || '';
+      renderAllManualSections();
+      setMode('cv', cvMode);
+      setMode('letter', letterMode);
+      if(cvDocumentText){
+        $('cvDocumentStatus').textContent = '✓ Document loaded (' + cvDocumentText.length + ' characters).';
+        $('cvDocumentPreview').value = cvDocumentText;
+        $('cvDocumentPreviewWrap').style.display = 'block';
+      }
+      if(letterDocumentText){
+        $('letterDocumentStatus').textContent = '✓ Document loaded (' + letterDocumentText.length + ' characters).';
+      }
+
+      applications = Array.isArray(data.applications) ? data.applications : [];
+      queue = Array.isArray(data.queue) ? data.queue : [];
+      contacts = Array.isArray(data.contacts) ? data.contacts : [];
+      bgPhotos = Array.isArray(data.background_photos) ? data.background_photos : [];
+      customLinks = Array.isArray(data.custom_links) ? data.custom_links : [];
+      renderCustomLinks();
+      lastScanCount = typeof data.last_scan_count === 'number' ? data.last_scan_count : null;
+      lastScanAt = typeof data.last_scan_at === 'number' ? data.last_scan_at : null;
+      totalEmailsDetected = typeof data.total_emails_detected === 'number' ? data.total_emails_detected : 0;
+    }catch(e){
+      $('globalStatus').textContent = '● Server unreachable';
+    }
+
+    try{
+      const res = await fetch('/api/settings');
+      const s = await res.json();
+      const provider = s.provider || 'gemini';
+      $('providerGemini').checked = provider === 'gemini';
+      $('providerAnthropic').checked = provider === 'anthropic';
+      toggleProviderFields(provider);
+      if(s.has_gemini_key) $('geminiKeyInput').placeholder = '•••••••••••• (already saved)';
+      if(s.has_key) $('apiKeyInput').placeholder = '•••••••••••• (already saved)';
+      $('providerStatus').textContent = provider === 'gemini'
+        ? (s.has_gemini_key ? '✓ Gemini configured' : '')
+        : (s.has_key ? '✓ Anthropic configured' : '');
+    }catch(e){}
+
+    try{
+      const res = await fetch('/api/email-settings');
+      const s = await res.json();
+      if(s.configured){
+        $('emailStatus').textContent = '✓ ' + s.email_address;
+        $('emailAddrInput').value = s.email_address || '';
+        $('emailServerInput').value = s.imap_server || '';
+        $('emailPassInput').placeholder = '•••••••••••• (already saved)';
+        const mailUrl = guessWebmailUrl(s.email_address);
+        if(mailUrl){
+          const mailLink = $('mailQuickLink');
+          mailLink.href = mailUrl; mailLink.dataset.url = mailUrl;
+          $('mailQuickLinkRow').style.display = 'block';
+        }
+        runEmailScan(true);
+      }
+    }catch(e){}
+
+    renderTracker();
+    renderQueue();
+    renderContacts();
+    setupBackgroundSlideshow(bgPhotos);
+    renderBgPhotosPreview();
+  }
+
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(t=>{ t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      $(tab.dataset.tab + 'View').classList.add('active');
+    });
+  });
+
+  $('saveCvBtn').addEventListener('click', async ()=>{
+    cvManual.name = $('cvName').value.trim();
+    cvManual.tagline = $('cvTagline').value.trim();
+    cvManual.phone = $('cvPhone').value.trim();
+    cvManual.email = $('cvEmail').value.trim();
+    cvManual.location = $('cvLocation').value.trim();
+    cvManual.nationality = $('cvNationality').value.trim();
+    cvManual.profile = $('cvProfile').value.trim();
+    const tag = $('profileTag').value.trim();
+    await saveData({
+      cv_mode: cvMode, cv_document_text: cvDocumentText, cv_manual: cvManual,
+      letter_mode: letterMode, letter_document_text: letterDocumentText,
+      reference_letter: $('refLetter').value.trim(),
+      profile_tag: tag,
+    });
+    $('tbProfileTag').textContent = tag || 'Job seeker';
+    const status = $('saveStatus');
+    status.textContent = '✓ Saved';
+    setTimeout(()=>{ status.textContent=''; }, 2200);
+  });
+
+  function toggleProviderFields(provider){
+    $('geminiFields').style.display = provider === 'gemini' ? 'block' : 'none';
+    $('anthropicFields').style.display = provider === 'anthropic' ? 'block' : 'none';
+  }
+  document.querySelectorAll('input[name=provider]').forEach(r=>{
+    r.addEventListener('change', ()=>{ toggleProviderFields(r.value); });
+  });
+
+  $('saveProviderBtn').addEventListener('click', async ()=>{
+    const provider = $('providerAnthropic').checked ? 'anthropic' : 'gemini';
+    const payload = { provider };
+    const geminiVal = $('geminiKeyInput').value.trim();
+    const anthropicVal = $('apiKeyInput').value.trim();
+    if(geminiVal) payload.gemini_api_key = geminiVal;
+    if(anthropicVal) payload.anthropic_api_key = anthropicVal;
+    try{
+      await fetch('/api/settings', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      $('providerStatus').textContent = '✓ Saved';
+      if(geminiVal){ $('geminiKeyInput').value=''; $('geminiKeyInput').placeholder='•••••••••••• (already saved)'; }
+      if(anthropicVal){ $('apiKeyInput').value=''; $('apiKeyInput').placeholder='•••••••••••• (already saved)'; }
+      setTimeout(()=>{ $('providerStatus').textContent=''; }, 2200);
+    }catch(e){
+      $('providerStatus').textContent = 'Failed — try again';
+    }
+  });
+
+  $('saveEmailBtn').addEventListener('click', async ()=>{
+    const addr = $('emailAddrInput').value.trim();
+    const pass = $('emailPassInput').value.trim();
+    const server = $('emailServerInput').value.trim();
+    if(!addr) return;
+    const payload = { email_address: addr, imap_server: server };
+    if(pass) payload.email_app_password = pass;
+    try{
+      await fetch('/api/email-settings', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload) });
+      $('emailStatus').textContent = '✓ Saved';
+      $('emailPassInput').value = '';
+      $('emailPassInput').placeholder = '•••••••••••• (already saved)';
+      setTimeout(()=>{ $('emailStatus').textContent = '✓ ' + addr; }, 2200);
+    }catch(e){
+      $('emailStatus').textContent = 'Failed — try again';
+    }
+  });
+
+  async function runEmailScan(silent){
+    const msg = $('scanMsg');
+    if(msg && !silent) msg.textContent = '';
+    if(!silent){ $('emailResults').innerHTML = ''; $('scanStatus').style.display = 'flex'; }
+    setBusy(true);
+    let outcome = null;
+    try{
+      const res = await fetch('/api/scan-emails', { method:'POST' });
+      const result = await res.json();
+      if(result.error === 'no_email_config'){
+        outcome = silent ? null : 'Configure your email in the Settings tab first.';
+      } else if(result.error === 'unknown_server'){
+        outcome = 'Unknown IMAP server for this address — specify it in Settings.';
+      } else if(result.error === 'auth_failed'){
+        outcome = 'Connection refused — check the address and app password in Settings.';
+      } else if(result.error){
+        outcome = silent ? null : 'Error during scan (' + result.error + ') — try again.';
+      } else {
+        if(!silent) renderEmailResults(result.candidates || []);
+        const foundCount = (result.candidates || []).length;
+        lastScanCount = foundCount;
+        lastScanAt = Date.now();
+        if(typeof result.total_emails_detected === 'number') totalEmailsDetected = result.total_emails_detected;
+        await saveData({ last_scan_count: lastScanCount, last_scan_at: lastScanAt });
+        renderStats();
+        if(!silent && !foundCount){
+          outcome = 'Nothing found that looks like a job posting in the last 14 days (' + (result.scanned||0) + ' emails scanned).';
+        }
+      }
+    }catch(e){
+      outcome = silent ? null : 'Could not reach the local server.';
+    }finally{
+      setBusy(false);
+    }
+    $('scanStatus').style.display = 'none';
+    if(msg && outcome) msg.textContent = outcome;
+    return outcome;
+  }
+
+  $('scanEmailBtn').addEventListener('click', async ()=>{
+    const btn = $('scanEmailBtn');
+    btn.disabled = true;
+    await runEmailScan(false);
+    btn.disabled = false;
+  });
+
+  $('statsRescanBtn').addEventListener('click', async ()=>{
+    const btn = $('statsRescanBtn');
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = 'Checking…';
+    await runEmailScan(false);
+    btn.disabled = false;
+    btn.textContent = original;
+  });
+
+  function renderEmailResults(candidates){
+    const box = $('emailResults');
+    if(!candidates.length){ box.innerHTML = ''; return; }
+    const existing = box.querySelector('.email-results-disclosure');
+    const wasOpen = existing ? existing.open : true;
+    box.innerHTML = '<details class="email-results-disclosure"' + (wasOpen ? ' open' : '') + '>' +
+      '<summary>' + candidates.length + ' email(s) that look like it — check before adding</summary>' +
+      '<div class="email-results-list">' +
+      candidates.map((c,i) => (
+        '<div class="queue-item">' +
+        '<div class="qi-head"><div class="qi-title-block">' +
+          '<div class="qi-title">' + escapeHtml(c.subject || '(no subject)') + '</div>' +
+          '<span class="hint">' + escapeHtml(c.from) + ' · ' + escapeHtml(c.date) + '</span>' +
+        '</div></div>' +
+        '<div class="qi-output" style="height:90px;">' + escapeHtml(c.snippet) + '…</div>' +
+        '<div class="qi-foot"><button class="btn btn-ghost btn-sm email-add-btn" data-idx="' + i + '" type="button">+ Add to queue</button></div>' +
+        '</div>'
+      )).join('') +
+      '</div></details>';
+
+    box.querySelectorAll('.email-add-btn').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const c = candidates[parseInt(btn.dataset.idx, 10)];
+        const cv = assembleCvText();
+        if(!cv){ $('scanMsg').textContent = 'Set up your master CV first (document or manual).'; return; }
+        const item = { id: uid(), company: (c.from.split('<')[0].trim() || 'No name').slice(0,60), role: (c.subject || 'No title').slice(0,80), url: '', applyEmail: '', addedAt: Date.now(), source: 'email', posting: c.body, status: 'pending', requirements: [], restrictionVisa: '', cv:'', letter:'', error:'' };
+        queue.unshift(item);
+        await saveData({ queue });
+        renderQueue();
+        btn.textContent = '✓ Added';
+        btn.disabled = true;
+        generateQueueItem(item.id);
+      });
+    });
+  }
+
+  function showSignature(dataUrl){
+    $('sigPreview').src = dataUrl;
+    $('sigPreviewWrap').style.display = 'flex';
+    $('removeSigBtn').style.display = 'inline-block';
+  }
+  function hideSignature(){
+    $('sigPreview').src = '';
+    $('sigPreviewWrap').style.display = 'none';
+    $('removeSigBtn').style.display = 'none';
+  }
+  function getSignatureSrc(){
+    return ($('sigPreviewWrap').style.display !== 'none') ? $('sigPreview').src : null;
+  }
+
+  $('signatureInput').addEventListener('change', (e)=>{
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = reader.result;
+      await saveData({ signature: dataUrl });
+      showSignature(dataUrl);
+      renderQueue();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('removeSigBtn').addEventListener('click', async ()=>{
+    await saveData({ signature: '' });
+    hideSignature();
+    $('signatureInput').value = '';
+    renderQueue();
+  });
+
+  function currentSlideIndex(count, intervalMs){
+    if(!count) return 0;
+    return Math.floor(Date.now() / intervalMs) % count;
+  }
+  function setupBackgroundSlideshow(photos){
+    if(bgInterval){ clearInterval(bgInterval); bgInterval = null; }
+    const el = $('bgSlideshow');
+    el.style.display = 'block';
+    if(!photos || !photos.length){
+      $('bgLayerA').style.backgroundImage = "url('/logo.svg')";
+      $('bgLayerA').classList.add('bg-layer-logo');
+      $('bgLayerA').classList.add('active');
+      $('bgLayerB').classList.remove('active');
+      return;
+    }
+    $('bgLayerA').classList.remove('bg-layer-logo');
+    $('bgLayerB').classList.remove('bg-layer-logo');
+    bgIndex = currentSlideIndex(photos.length, 7000);
+    bgActiveLayer = 'A';
+    $('bgLayerA').style.backgroundImage = "url('" + photos[bgIndex] + "')";
+    $('bgLayerA').classList.add('active');
+    $('bgLayerB').classList.remove('active');
+    if(photos.length > 1){
+      bgInterval = setInterval(()=>cycleBackground(photos), 1000);
+    }
+  }
+  function cycleBackground(photos){
+    const nextIndex = currentSlideIndex(photos.length, 7000);
+    if(nextIndex === bgIndex) return;
+    bgIndex = nextIndex;
+    const nextLayer = bgActiveLayer === 'A' ? 'B' : 'A';
+    const nextEl = $('bgLayer' + nextLayer);
+    const curEl = $('bgLayer' + bgActiveLayer);
+    nextEl.style.backgroundImage = "url('" + photos[bgIndex] + "')";
+    nextEl.classList.add('active');
+    curEl.classList.remove('active');
+    bgActiveLayer = nextLayer;
+  }
+
+  const MANUAL_SECTIONS = {
+    education: { fields: [
+      {key:'institution', label:'Institution', placeholder:'University / school name'},
+      {key:'qualification', label:'Qualification', placeholder:'e.g. BEng Electrical Engineering'},
+      {key:'dates', label:'Dates', placeholder:'e.g. 2023–2025'},
+      {key:'details', label:'Details', placeholder:'Key courses, achievements...', textarea:true},
+    ]},
+    experience: { fields: [
+      {key:'company', label:'Company', placeholder:'Company name'},
+      {key:'title', label:'Role', placeholder:'Job title'},
+      {key:'dates', label:'Dates', placeholder:'e.g. Jan 2024 – Present'},
+      {key:'details', label:'Details', placeholder:'What you did, responsibilities...', textarea:true},
+    ]},
+    projects: { fields: [
+      {key:'title', label:'Project title', placeholder:'Project name'},
+      {key:'description', label:'Description', placeholder:'What it does, how you built it...', textarea:true},
+    ]},
+    skills: { fields: [
+      {key:'category', label:'Category', placeholder:'e.g. Programming'},
+      {key:'items', label:'Items', placeholder:'e.g. Python, C, C++'},
+    ]},
+    languages: { fields: [
+      {key:'language', label:'Language', placeholder:'e.g. English'},
+      {key:'level', label:'Level', placeholder:'e.g. Fluent'},
+    ]},
+  };
+
+  function renderManualSection(sectionName){
+    const config = MANUAL_SECTIONS[sectionName];
+    const container = $(sectionName + 'List');
+    if(!container) return;
+    const entries = cvManual[sectionName] || [];
+    if(!entries.length){ container.innerHTML = '<p class="hint">Nothing added yet.</p>'; return; }
+    container.innerHTML = entries.map((entry, idx) => {
+      const fieldsHtml = config.fields.map(f => {
+        const value = escapeHtml(entry[f.key] || '');
+        const tag = f.textarea ? 'textarea' : 'input';
+        const openTag = f.textarea ? '<textarea rows="2"' : '<input type="text"';
+        const valueAttr = f.textarea ? '' : ' value="'+value+'"';
+        const inner = f.textarea ? value : '';
+        return '<label class="qi-mini-label">'+f.label+'</label>' +
+          openTag+' data-section="'+sectionName+'" data-idx="'+idx+'" data-key="'+f.key+'" placeholder="'+f.placeholder+'"'+valueAttr+'>'+inner+'</'+tag+'>';
+      }).join('');
+      return '<div class="manual-entry"><button class="manual-entry-remove" data-section="'+sectionName+'" data-idx="'+idx+'" type="button" aria-label="Remove">×</button>' + fieldsHtml + '</div>';
+    }).join('');
+  }
+
+  function renderAllManualSections(){
+    Object.keys(MANUAL_SECTIONS).forEach(renderManualSection);
+  }
+
+  document.querySelectorAll('.manual-add').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const section = btn.dataset.section;
+      if(!cvManual[section]) cvManual[section] = [];
+      const blank = {};
+      MANUAL_SECTIONS[section].fields.forEach(f => { blank[f.key] = ''; });
+      cvManual[section].push(blank);
+      renderManualSection(section);
+    });
+  });
+
+  document.querySelectorAll('#educationList, #experienceList, #projectsList, #skillsList, #languagesList').forEach(container=>{
+    container.addEventListener('input', (e)=>{
+      const el = e.target.closest('[data-section][data-key]');
+      if(!el) return;
+      const section = el.dataset.section, idx = parseInt(el.dataset.idx, 10), key = el.dataset.key;
+      if(cvManual[section] && cvManual[section][idx]) cvManual[section][idx][key] = el.value;
+    });
+    container.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.manual-entry-remove');
+      if(!btn) return;
+      const section = btn.dataset.section, idx = parseInt(btn.dataset.idx, 10);
+      cvManual[section].splice(idx, 1);
+      renderManualSection(section);
+    });
+  });
+
+  function assembleCvText(){
+    if(cvMode === 'document') return cvDocumentText;
+    const m = cvManual;
+    const parts = [];
+    const headerBits = [m.name, m.tagline].filter(Boolean).join(' — ');
+    if(headerBits) parts.push(headerBits);
+    const contactBits = [m.location, m.phone, m.email, m.nationality ? ('Nationality: ' + m.nationality) : ''].filter(Boolean).join(' | ');
+    if(contactBits) parts.push(contactBits);
+    if(m.profile) parts.push('\nProfile\n' + m.profile);
+    if(m.education && m.education.length){
+      parts.push('\nEducation & certifications');
+      m.education.forEach(e=>{
+        const line = [e.qualification, e.institution, e.dates].filter(Boolean).join(' — ');
+        if(line) parts.push(line);
+        if(e.details) parts.push(e.details);
+      });
+    }
+    if(m.experience && m.experience.length){
+      parts.push('\nWork experience');
+      m.experience.forEach(e=>{
+        const line = [e.title, e.company, e.dates].filter(Boolean).join(' — ');
+        if(line) parts.push(line);
+        if(e.details) parts.push(e.details);
+      });
+    }
+    if(m.projects && m.projects.length){
+      parts.push('\nProjects');
+      m.projects.forEach(p=>{
+        if(p.title || p.description) parts.push((p.title ? p.title + ' — ' : '') + (p.description || ''));
+      });
+    }
+    if(m.skills && m.skills.length){
+      parts.push('\nSkills');
+      m.skills.forEach(s=>{
+        if(s.category || s.items) parts.push((s.category ? s.category + ': ' : '') + (s.items || ''));
+      });
+    }
+    if(m.languages && m.languages.length){
+      parts.push('\nLanguages');
+      m.languages.forEach(l=>{
+        if(l.language) parts.push(l.language + (l.level ? ' — ' + l.level : ''));
+      });
+    }
+    return parts.join('\n');
+  }
+
+  function assembleLetterText(){
+    return letterMode === 'document' ? letterDocumentText : $('refLetter').value.trim();
+  }
+
+  function setMode(panelPrefix, mode){
+    if(mode === 'manual'){
+      document.getElementById(panelPrefix + 'ManualDisclosure').open = true;
+    }
+  }
+
+  async function uploadAndExtract(file, statusEl){
+    const allowed = /\.(pdf|docx)$/i;
+    if(!allowed.test(file.name)){
+      statusEl.textContent = 'Please choose a .pdf or .docx file.';
+      return null;
+    }
+    statusEl.textContent = 'Reading ' + file.name + '...';
+    setBusy(true);
+    try{
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch('/api/extract-document', { method:'POST', body: form });
+      const result = await res.json();
+      if(result.error === 'unsupported_format'){
+        statusEl.textContent = 'Unsupported file type — use PDF or Word (.docx).';
+        return null;
+      } else if(result.error === 'too_short'){
+        statusEl.textContent = "Very little text came out of that file — it might be a scanned image rather than real text. Try 'Fill in manually' instead.";
+        return null;
+      } else if(result.error){
+        statusEl.textContent = 'Could not read that file (' + result.error + ').';
+        return null;
+      }
+      statusEl.textContent = '✓ ' + file.name + ' — ' + result.text.length + ' characters extracted.';
+      return result.text;
+    }catch(e){
+      statusEl.textContent = 'Could not reach the local server.';
+      return null;
+    }finally{
+      setBusy(false);
+    }
+  }
+
+  $('cvDocumentInput').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const text = await uploadAndExtract(file, $('cvDocumentStatus'));
+    if(text !== null){
+      cvDocumentText = text;
+      cvMode = 'document';
+      $('cvDocumentPreview').value = text;
+      $('cvDocumentPreviewWrap').style.display = 'block';
+    }
+  });
+
+  $('letterDocumentInput').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const text = await uploadAndExtract(file, $('letterDocumentStatus'));
+    if(text !== null){ letterDocumentText = text; letterMode = 'document'; }
+  });
+
+  $('cvManualDisclosure').addEventListener('toggle', (e)=>{
+    if(e.target.open) cvMode = 'manual';
+  });
+  $('letterManualDisclosure').addEventListener('toggle', (e)=>{
+    if(e.target.open) letterMode = 'manual';
+  });
+
+  function renderBgPhotosPreview(){
+    const box = $('bgPhotosPreview');
+    box.innerHTML = bgPhotos.map((src, i) => (
+      '<div class="bg-photo-thumb"><img src="' + src + '" alt=""><button class="bg-photo-remove" data-idx="' + i + '" type="button" aria-label="Remove">×</button></div>'
+    )).join('');
+    box.querySelectorAll('.bg-photo-remove').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        bgPhotos.splice(parseInt(btn.dataset.idx, 10), 1);
+        await saveData({ background_photos: bgPhotos });
+        renderBgPhotosPreview();
+        setupBackgroundSlideshow(bgPhotos);
+        resetRightPane();
+      });
+    });
+  }
+
+  $('bgPhotosInput').addEventListener('change', (e)=>{
+    const files = Array.from(e.target.files || []).slice(0, 4 - bgPhotos.length);
+    if(!files.length) return;
+    let remaining = files.length;
+    files.forEach(file=>{
+      const reader = new FileReader();
+      reader.onload = async () => {
+        bgPhotos.push(reader.result);
+        remaining -= 1;
+        if(remaining === 0){
+          bgPhotos = bgPhotos.slice(0, 4);
+          await saveData({ background_photos: bgPhotos });
+          renderBgPhotosPreview();
+          setupBackgroundSlideshow(bgPhotos);
+          resetRightPane();
+          $('bgPhotosInput').value = '';
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  $('fetchUrlBtn').addEventListener('click', async ()=>{
+    const url = $('jobUrl').value.trim();
+    const msg = $('fetchMsg');
+    msg.textContent = '';
+    if(!url){ msg.textContent = 'Paste a link first.'; return; }
+
+    const btn = $('fetchUrlBtn');
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = '…';
+    setBusy(true);
+    try{
+      const res = await fetch('/api/fetch-posting', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ url }) });
+      const result = await res.json();
+      if(result.error === 'robots_disallowed'){
+        msg.textContent = 'This site blocks automatic reading (like LinkedIn) — paste the text yourself below.';
+      } else if(result.error === 'invalid_url'){
+        msg.textContent = 'Invalid link — check that it starts with http:// or https://';
+      } else if(result.error === 'too_short'){
+        msg.textContent = 'Little text retrieved — the page may be generated by JavaScript. Paste the text yourself.';
+        if(result.text) $('jobPosting').value = result.text;
+      } else if(result.error){
+        msg.textContent = 'Fetch failed — paste the text yourself.';
+      } else {
+        $('jobPosting').value = result.text || '';
+        msg.textContent = '✓ Text retrieved — review it before adding to the queue.';
+      }
+    }catch(e){
+      msg.textContent = 'Could not reach the local server.';
+    }finally{
+      setBusy(false);
+    }
+    btn.disabled = false;
+    btn.textContent = original;
+  });
+
+  $('addQueueBtn').addEventListener('click', async ()=>{
+    const cv = assembleCvText();
+    const posting = $('jobPosting').value.trim();
+    const company = $('company').value.trim();
+    const role = $('role').value.trim();
+    const url = $('jobUrl').value.trim();
+    const applyEmail = $('applyEmail').value.trim();
+    const errorEl = $('errorMsg');
+    errorEl.textContent = '';
+
+    if(!cv){ errorEl.textContent = 'Set up your master CV above first (document or manual).'; return; }
+    if(!posting){ errorEl.textContent = 'Paste the job posting text.'; return; }
+
+    const item = { id: uid(), company: company || 'No name', role: role || 'No title', url: url, applyEmail: applyEmail, addedAt: Date.now(), source: 'manual', posting: posting, status: 'pending', requirements: [], restrictionVisa: '', cv:'', letter:'', error:'' };
+    queue.unshift(item);
+    await saveData({ queue });
+    renderQueue();
+
+    $('jobPosting').value = ''; $('company').value = ''; $('role').value = ''; $('jobUrl').value = ''; $('applyEmail').value = '';
+    generateQueueItem(item.id);
+  });
+
+  $('generateAllBtn').addEventListener('click', async ()=>{
+    const ids = queue.filter(q => q.status === 'pending' || q.status === 'error').map(q => q.id);
+    for (const id of ids){ await generateQueueItem(id); }
+  });
+
+  async function generateQueueItem(id){
+    const item = queue.find(q => q.id === id);
+    if(!item) return;
+    item.status = 'generating'; item.error = '';
+    renderQueue();
+
+    const cv = assembleCvText();
+    const referenceLetter = assembleLetterText();
+    setBusy(true);
+    try{
+      const response = await fetch('/api/generate', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ cv, reference_letter: referenceLetter, company: item.company, role: item.role, posting: item.posting })
+      });
+      const result = await response.json();
+
+      if(result.error === 'no_api_key'){
+        const providerName = result.provider === 'anthropic' ? 'Anthropic' : 'Gemini';
+        item.status = 'error'; item.error = 'Add your ' + providerName + ' key in the Settings tab.';
+      } else if(result.error === 'parse_error'){
+        item.status = 'ready'; item.requirements = []; item.restrictionVisa = ''; item.cv = result.raw || '(empty response)'; item.letter = '(unexpected format — see CV alongside)';
+      } else if(result.error){
+        item.status = 'error'; item.error = 'API error (' + (result.status || '?') + ') — check your key in Settings.';
+      } else {
+        item.status = 'ready';
+        item.requirements = Array.isArray(result.exigences_cles) ? result.exigences_cles : [];
+        item.restrictionVisa = result.restriction_visa || '';
+        item.cv = result.cv_adapte || '';
+        item.letter = result.lettre_motivation || '';
+      }
+    }catch(e){
+      item.status = 'error'; item.error = 'Could not reach the local server — check that app.py is still running.';
+    }finally{
+      setBusy(false);
+    }
+    await saveData({ queue });
+    renderQueue();
+  }
+
+  async function deleteQueueItem(id){ queue = queue.filter(q => q.id !== id); await saveData({ queue }); renderQueue(); }
+
+  async function markQueueItemSent(id){
+    const item = queue.find(q => q.id === id);
+    if(!item) return;
+    applications.unshift({ id: uid(), company: item.company, role: item.role, url: item.url || '', date: new Date().toLocaleDateString('en-GB'), sentAt: Date.now(), source: item.source || 'manual', status: 'Sent' });
+    queue = queue.filter(q => q.id !== id);
+    await saveData({ applications, queue });
+    renderQueue(); renderTracker();
+  }
+
+  function copyText(text, btn){
+    if(!text) return;
+    navigator.clipboard.writeText(text).then(()=>{
+      const original = btn.textContent; btn.textContent = 'Copied!';
+      setTimeout(()=>{ btn.textContent = original; }, 1400);
+    }).catch(()=>{});
+  }
+
+  const PDF_SECTION_HEADERS = ['Profile', 'Education & certifications', 'Work experience', 'Projects', 'Skills', 'Languages'];
+
+  function buildPdfDoc(heading, bodyText, withSignature){
+    if(!window.jspdf || !window.jspdf.jsPDF) return null;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:'pt', format:'a4' });
+    const marginX = 56, top = 64, maxWidth = 595 - marginX*2;
+    let y = top;
+    doc.setFont('helvetica','bold'); doc.setFontSize(14);
+    doc.text(heading, marginX, y); y += 24;
+    doc.setFont('helvetica','normal'); doc.setFontSize(11);
+
+    const rawLines = (bodyText || '').split('\n');
+    rawLines.forEach(rawLine=>{
+      const trimmed = rawLine.trim();
+      const isHeader = PDF_SECTION_HEADERS.includes(trimmed);
+      const isBullet = /^[-•*]\s+/.test(trimmed);
+      const text = isBullet ? trimmed.replace(/^[-•*]\s+/, '') : rawLine;
+      const indent = isBullet ? 14 : 0;
+      const wrapWidth = maxWidth - indent;
+      if(isHeader){ y += 6; doc.setFont('helvetica','bold'); }
+      const lines = doc.splitTextToSize(text || ' ', wrapWidth || maxWidth);
+      lines.forEach((line, i)=>{
+        if(y > 770){ doc.addPage(); y = top; }
+        if(isBullet && i === 0){ doc.text('•', marginX, y); }
+        doc.text(line, marginX + indent, y);
+        y += 15;
+      });
+      if(isHeader){
+        doc.setLineWidth(0.6);
+        doc.line(marginX, y - 10, marginX + 90, y - 10);
+        doc.setFont('helvetica','normal');
+        y += 2;
+      }
+    });
+
+    if(withSignature){
+      const sig = getSignatureSrc();
+      if(sig){
+        if(y > 700){ doc.addPage(); y = top; }
+        y += 16;
+        try{ doc.addImage(sig, imgFormatFromDataUrl(sig), marginX, y, 110, 42); }catch(e){}
+      }
+    }
+    return doc;
+  }
+  function downloadPdf(filename, heading, bodyText, withSignature){
+    const doc = buildPdfDoc(heading, bodyText, withSignature);
+    if(!doc){ $('errorMsg').textContent = 'The PDF generator is still loading — try again in a moment.'; return; }
+    doc.save(filename);
+  }
+
+  async function sendQueueItemEmail(item, btn){
+    const toEl = $('email-to-'+item.id), subjEl = $('email-subj-'+item.id), bodyEl = $('email-body-'+item.id), statusEl = $('email-status-'+item.id);
+    const to = toEl.value.trim(), subject = subjEl.value.trim(), messageBody = bodyEl.value.trim();
+    if(!isValidEmail(to)){ statusEl.textContent = 'Invalid address.'; return; }
+    if(!subject || !messageBody){ statusEl.textContent = 'Subject and message required.'; return; }
+
+    const cvDoc = buildPdfDoc('CV \u2014 ' + item.company + ' \u2014 ' + item.role, item.cv, false);
+    const letterDoc = buildPdfDoc('Cover letter \u2014 ' + item.company, item.letter, true);
+    if(!cvDoc || !letterDoc){ statusEl.textContent = 'PDF generator not ready yet — try again in a moment.'; return; }
+
+    btn.disabled = true; const original = btn.textContent; btn.textContent = 'Sending…'; statusEl.textContent = '';
+    setBusy(true);
+    try{
+      const res = await fetch('/api/send-email', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          to, subject, body: messageBody,
+          cv_pdf_base64: cvDoc.output('datauristring'),
+          letter_pdf_base64: letterDoc.output('datauristring'),
+          cv_filename: 'CV_'+slugify(item.company)+'_'+slugify(item.role)+'.pdf',
+          letter_filename: 'CoverLetter_'+slugify(item.company)+'_'+slugify(item.role)+'.pdf',
+        })
+      });
+      const result = await res.json();
+      if(result.error === 'no_email_config'){
+        statusEl.textContent = 'Configure your email in Settings first.';
+      } else if(result.error === 'auth_failed'){
+        statusEl.textContent = 'Connection refused — check your password in Settings.';
+      } else if(result.error){
+        statusEl.textContent = 'Send failed (' + result.error + ') — try again, or send manually.';
+      } else {
+        statusEl.textContent = '✓ Sent!';
+        setTimeout(()=>{ markQueueItemSent(item.id); }, 900);
+      }
+    }catch(e){
+      statusEl.textContent = 'Could not reach the local server.';
+    }finally{
+      setBusy(false);
+    }
+    btn.disabled = false; btn.textContent = original;
+  }
+
+  $('queueList').addEventListener('click', (e)=>{
+    const genBtn = e.target.closest('.qi-generate'); if(genBtn){ generateQueueItem(genBtn.dataset.id); return; }
+    const regenBtn = e.target.closest('.qi-regenerate'); if(regenBtn){ generateQueueItem(regenBtn.dataset.id); return; }
+    const delBtn = e.target.closest('.qi-delete'); if(delBtn){ deleteQueueItem(delBtn.dataset.id); return; }
+    const sentBtn = e.target.closest('.qi-sent'); if(sentBtn){ markQueueItemSent(sentBtn.dataset.id); return; }
+    const sendBtn = e.target.closest('.qi-send-now');
+    if(sendBtn){
+      const item = queue.find(q => q.id === sendBtn.dataset.id);
+      if(!item) return;
+      sendQueueItemEmail(item, sendBtn);
+      return;
+    }
+    const pdfBtn = e.target.closest('.qi-pdf');
+    if(pdfBtn){
+      const item = queue.find(q => q.id === pdfBtn.dataset.id);
+      if(!item) return;
+      if(pdfBtn.dataset.kind === 'cv'){
+        downloadPdf('CV_'+slugify(item.company)+'_'+slugify(item.role)+'.pdf', 'CV \u2014 ' + item.company + ' \u2014 ' + item.role, item.cv, false);
+      } else {
+        downloadPdf('CoverLetter_'+slugify(item.company)+'_'+slugify(item.role)+'.pdf', 'Cover letter \u2014 ' + item.company, item.letter, true);
+      }
+      return;
+    }
+    const copyBtn = e.target.closest('.btn-copy[data-target]');
+    if(copyBtn){ const target = $(copyBtn.dataset.target); if(target) copyText(target.value, copyBtn); }
+  });
+
+  $('queueList').addEventListener('input', (e)=>{
+    const outputTa = e.target.closest('.qi-output');
+    if(outputTa){
+      const item = queue.find(q => q.id === outputTa.dataset.id);
+      if(item){ if(outputTa.dataset.kind === 'cv') item.cv = outputTa.value; else item.letter = outputTa.value; }
+      return;
+    }
+    const postingTa = e.target.closest('.qi-posting-edit');
+    if(postingTa){
+      const item = queue.find(q => q.id === postingTa.dataset.id);
+      if(item) item.posting = postingTa.value;
+    }
+  });
+  $('queueList').addEventListener('focusout', (e)=>{
+    if(e.target.closest('.qi-output') || e.target.closest('.qi-posting-edit')) saveData({ queue });
+  });
+
+  function renderQueue(){
+    const list = $('queueList'); const empty = $('queueEmpty'); const genAllBtn = $('generateAllBtn');
+    const pendingCount = queue.filter(q => q.status==='pending'||q.status==='error').length;
+    genAllBtn.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+
+    const counts = {};
+    queue.forEach(q => counts[q.status] = (counts[q.status]||0)+1);
+    $('queueStats').innerHTML = queue.length ? Object.keys(counts).map(s => '<div class="stat">' + counts[s] + ' ' + statusLabels[s].toLowerCase() + '</div>').join('') : '';
+
+    if(queue.length === 0){ list.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    const sigSrc = getSignatureSrc();
+
+    list.innerHTML = queue.map(item => {
+      let body = '';
+      if(item.status === 'ready'){
+        const tagsHtml = (item.requirements && item.requirements.length)
+          ? '<div class="qi-tags-label">Detected requirements</div><div class="qi-tags">' + item.requirements.map(r => '<span class="qi-tag">'+escapeHtml(r)+'</span>').join('') + '</div>'
+          : '';
+        const visaHtml = item.restrictionVisa ? '<div class="qi-visa-warn">⚠ ' + escapeHtml(item.restrictionVisa) + '</div>' : '';
+        const canEmail = isValidEmail(item.applyEmail);
+        const defaultSubject = 'Application \u2014 ' + item.role;
+        const defaultBody = "Hello,\n\nPlease find attached my CV and cover letter for the " + item.role + " position at " + item.company + ".\n\nBest regards.";
+        const emailComposeHtml = canEmail ? (
+          '<details class="qi-email-compose">' +
+            '<summary>✉ Send by email</summary>' +
+            '<label class="qi-mini-label">To</label><input type="text" class="qi-mini-input" id="email-to-'+item.id+'" value="'+escapeHtml(item.applyEmail)+'">' +
+            '<label class="qi-mini-label">Subject</label><input type="text" class="qi-mini-input" id="email-subj-'+item.id+'" value="'+escapeHtml(defaultSubject)+'">' +
+            '<label class="qi-mini-label">Message</label><textarea class="qi-mini-input qi-mini-textarea" id="email-body-'+item.id+'" rows="5">'+escapeHtml(defaultBody)+'</textarea>' +
+            '<span class="hint">The CV and cover letter above are attached automatically as PDF, with your latest edits.</span>' +
+            '<div class="qi-foot"><button class="btn btn-primary btn-sm qi-send-now" data-id="'+item.id+'" type="button">Send now</button>' +
+            '<span class="save-status" id="email-status-'+item.id+'"></span></div>' +
+          '</details>'
+        ) : '';
+        body = visaHtml + tagsHtml + '<div class="qi-body">' +
+          '<div><div class="qi-col-head"><span>Targeted CV</span><div class="qi-col-actions">' +
+            '<button class="btn-copy" data-target="cv-'+item.id+'" type="button">Copy</button>' +
+            '<button class="btn-copy qi-pdf" data-kind="cv" data-id="'+item.id+'" type="button">PDF</button>' +
+          '</div></div>' +
+          '<textarea class="qi-output" id="cv-'+item.id+'" data-id="'+item.id+'" data-kind="cv">' + escapeHtml(item.cv) + '</textarea></div>' +
+          '<div><div class="qi-col-head"><span>Cover letter</span><div class="qi-col-actions">' +
+            '<button class="btn-copy" data-target="letter-'+item.id+'" type="button">Copy</button>' +
+            '<button class="btn-copy qi-pdf" data-kind="letter" data-id="'+item.id+'" type="button">PDF</button>' +
+          '</div></div>' +
+          '<textarea class="qi-output" id="letter-'+item.id+'" data-id="'+item.id+'" data-kind="letter">' + escapeHtml(item.letter) + '</textarea>' +
+          (sigSrc ? '<img class="qi-sig" src="'+sigSrc+'" alt="signature">' : '') +
+          '</div></div>' +
+          emailComposeHtml +
+          '<div class="qi-foot">' +
+          '<button class="btn btn-secondary btn-sm qi-sent" data-id="'+item.id+'" type="button">✓ Sent — move to tracker</button></div>';
+      } else if(item.status === 'generating'){
+        body = '<div class="qi-foot"><span class="hint">Generating…</span></div>';
+      } else if(item.status === 'error'){
+        body = '<div class="qi-error-msg">' + escapeHtml(item.error) + '</div><div class="qi-foot"><button class="btn btn-ghost btn-sm qi-generate" data-id="'+item.id+'" type="button">Retry</button></div>';
+      } else {
+        body = '<div class="qi-foot"><button class="btn btn-ghost btn-sm qi-generate" data-id="'+item.id+'" type="button">Generate</button></div>';
+      }
+      const linkHtml = isHttpUrl(item.url) ? '<a class="qi-link" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer">View posting / Apply ↗</a>' : '';
+      const dateHtml = item.addedAt ? '<span class="qi-date">Added ' + formatAddedDate(item.addedAt) + '</span>' : '';
+      const sourceHtml = item.source === 'email'
+        ? '<span class="qi-source qi-source-email">📧 From email scan</span>'
+        : '<span class="qi-source qi-source-manual">✋ Added manually</span>';
+      const postingHtml = '<details class="qi-posting">' +
+        '<summary>View / edit posting text</summary>' +
+        '<textarea class="qi-posting-edit" data-id="'+item.id+'" rows="5">' + escapeHtml(item.posting) + '</textarea>' +
+        '<button class="btn btn-ghost btn-sm qi-regenerate" data-id="'+item.id+'" type="button">Regenerate with this text</button>' +
+        '</details>';
+      return '<div class="queue-item"><div class="qi-head">' +
+        '<div class="qi-title-block"><div class="qi-title">' + escapeHtml(item.company) + ' <span>— ' + escapeHtml(item.role) + '</span></div>' + sourceHtml + linkHtml + dateHtml + '</div>' +
+        '<div class="qi-actions"><span class="qi-status qi-status-'+item.status+'">'+statusLabels[item.status]+'</span>' +
+        '<button class="btn-delete qi-delete" data-id="'+item.id+'" type="button" aria-label="Delete">×</button></div>' +
+        '</div>' + postingHtml + body + '</div>';
+    }).join('');
+  }
+
+  function renderTracker(){
+    const body = $('trackerBody'); const empty = $('emptyState'); const table = $('trackerTable'); const count = $('trackerCount');
+    count.textContent = applications.length ? String(applications.length) : '';
+    if(applications.length === 0){ table.style.display='none'; empty.style.display='block'; renderStats(); return; }
+    table.style.display = 'table'; empty.style.display = 'none';
+    const statuses = ['Sent','Interview','Rejected','Offer received','Pending'];
+    body.innerHTML = applications.map(app => {
+      const companyCell = isHttpUrl(app.url)
+        ? '<a class="table-link" href="'+escapeHtml(app.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(app.company)+'</a>'
+        : escapeHtml(app.company);
+      return '<tr><td>' + companyCell + '</td><td>' + escapeHtml(app.role) + '</td><td>' + escapeHtml(app.date) + '</td>' +
+      '<td><select class="status-select" data-id="' + app.id + '">' + statuses.map(s => '<option value="' + s + '"' + (s === app.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td>' +
+      '<td><button class="btn-delete" data-id="' + app.id + '" type="button" aria-label="Delete">×</button></td></tr>';
+    }).join('');
+    body.querySelectorAll('.status-select').forEach(sel=>{
+      sel.addEventListener('change', async ()=>{
+        const app = applications.find(a => a.id === sel.dataset.id);
+        if(app) app.status = sel.value;
+        await saveData({ applications }); renderStats();
+      });
+    });
+    body.querySelectorAll('.btn-delete').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        applications = applications.filter(a => a.id !== btn.dataset.id);
+        await saveData({ applications }); renderTracker();
+      });
+    });
+    renderStats();
+  }
+
+  function renderStats(){
+    const counts = { 'Sent':0, 'Interview':0, 'Rejected':0, 'Offer received':0, 'Pending':0 };
+    const sourceCounts = { manual: 0, email: 0 };
+    const startOfToday = new Date(); startOfToday.setHours(0,0,0,0);
+    const startOfWeek = new Date(startOfToday); startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+    let todayCount = 0, weekCount = 0;
+
+    applications.forEach(a => {
+      if(counts[a.status] !== undefined) counts[a.status] += 1;
+      sourceCounts[a.source === 'email' ? 'email' : 'manual'] += 1;
+      if(a.sentAt){
+        if(a.sentAt >= startOfToday.getTime()) todayCount += 1;
+        if(a.sentAt >= startOfWeek.getTime()) weekCount += 1;
+      }
+    });
+
+    $('statTotal').textContent = applications.length;
+    $('statToday').textContent = todayCount;
+    $('statWeek').textContent = weekCount;
+
+    const emailPrepared = queue.filter(q => q.source === 'email').length + applications.filter(a => a.source === 'email').length;
+    const emailSent = applications.filter(a => a.source === 'email').length;
+    const manualPrepared = queue.filter(q => q.source !== 'email').length + applications.filter(a => a.source !== 'email').length;
+    const manualSent = applications.filter(a => a.source !== 'email').length;
+
+    $('statEmailDetected').textContent = totalEmailsDetected;
+    $('statEmailPrepared').textContent = emailPrepared;
+    $('statEmailSent').textContent = emailSent;
+    $('statManualPrepared').textContent = manualPrepared;
+    $('statManualSent').textContent = manualSent;
+
+    let noResponse = 0, positive = 0, negative = 0;
+    applications.forEach(a => {
+      if(a.status === 'Interview' || a.status === 'Offer received') positive += 1;
+      else if(a.status === 'Rejected') negative += 1;
+      else noResponse += 1;
+    });
+    $('statNoResponse').textContent = noResponse;
+    $('statPositive').textContent = positive;
+    $('statNegative').textContent = negative;
+    const responded = positive + negative;
+    if(applications.length > 0){
+      const rate = Math.round((responded / applications.length) * 100);
+      $('statResponseRate').textContent = responded + ' of ' + applications.length + ' answered so far (' + rate + '% response rate). Update each application\'s status as replies come in.';
+    }
+
+    if(lastScanAt === null){
+      $('statEmailsFoundLabel').textContent = 'Not checked yet';
+    } else {
+      $('statEmailsFoundLabel').textContent = 'Last checked ' + formatAddedDate(lastScanAt) + ' · ' + lastScanCount + ' currently in the last 14 days';
+    }
+
+    const statusMax = Math.max(1, ...Object.values(counts));
+    $('statusBars').innerHTML = Object.keys(counts).map(label => renderBarRow(label, counts[label], statusMax)).join('');
+
+    const sourceMax = Math.max(1, sourceCounts.manual, sourceCounts.email);
+    $('sourceBars').innerHTML =
+      renderBarRow('Added manually', sourceCounts.manual, sourceMax) +
+      renderBarRow('From email scan', sourceCounts.email, sourceMax);
+
+    renderStatusDonut(counts);
+    renderActivityChart(applications);
+  }
+
+  const STATUS_COLORS = { 'Sent':'#DE9A3C', 'Interview':'#4F9B78', 'Rejected':'#C0524A', 'Offer received':'#16324F', 'Pending':'#8CA9BF' };
+
+  function polarPoint(cx, cy, r, angleDeg){
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+  function donutSlicePath(cx, cy, rOuter, rInner, startAngle, endAngle){
+    const largeArc = (endAngle - startAngle) > 180 ? 1 : 0;
+    const startOuter = polarPoint(cx, cy, rOuter, endAngle);
+    const endOuter = polarPoint(cx, cy, rOuter, startAngle);
+    const startInner = polarPoint(cx, cy, rInner, startAngle);
+    const endInner = polarPoint(cx, cy, rInner, endAngle);
+    return ['M', startOuter.x.toFixed(2), startOuter.y.toFixed(2),
+      'A', rOuter, rOuter, 0, largeArc, 0, endOuter.x.toFixed(2), endOuter.y.toFixed(2),
+      'L', startInner.x.toFixed(2), startInner.y.toFixed(2),
+      'A', rInner, rInner, 0, largeArc, 1, endInner.x.toFixed(2), endInner.y.toFixed(2),
+      'Z'].join(' ');
+  }
+
+  function renderStatusDonut(counts){
+    const svg = $('statusDonut');
+    const total = Object.values(counts).reduce((a,b)=>a+b, 0);
+    if(total === 0){
+      svg.innerHTML = '<circle cx="100" cy="100" r="80" fill="none" stroke="#C7D4DE" stroke-width="30"/>';
+      $('statusLegend').innerHTML = '<span class="donut-empty">No applications sent yet — this fills in as you go.</span>';
+      return;
+    }
+    let angle = 0;
+    let paths = '';
+    let legend = '';
+    Object.keys(counts).forEach(label=>{
+      const count = counts[label];
+      if(count === 0) return;
+      const span = (count / total) * 359.99;
+      const color = STATUS_COLORS[label] || '#8CA9BF';
+      paths += '<path d="' + donutSlicePath(100, 100, 80, 50, angle, angle + span) + '" fill="' + color + '"></path>';
+      legend += '<div class="donut-legend-row"><span class="donut-legend-dot" style="background:' + color + ';"></span>' +
+        '<span>' + escapeHtml(label) + '</span><span class="donut-legend-count">' + count + '</span></div>';
+      angle += span;
+    });
+    svg.innerHTML = paths;
+    $('statusLegend').innerHTML = legend;
+  }
+
+  function renderActivityChart(apps){
+    const days = [];
+    const today = new Date(); today.setHours(0,0,0,0);
+    for(let i = 13; i >= 0; i--){
+      const d = new Date(today); d.setDate(d.getDate() - i);
+      days.push({ start: d.getTime(), end: d.getTime() + 86400000, count: 0, label: d.getDate() });
+    }
+    apps.forEach(a=>{
+      if(!a.sentAt) return;
+      const day = days.find(d => a.sentAt >= d.start && a.sentAt < d.end);
+      if(day) day.count += 1;
+    });
+    const max = Math.max(1, ...days.map(d => d.count));
+    const chartW = 320, chartH = 140, baseY = 115, barGap = 3;
+    const barW = (chartW - 10) / days.length - barGap;
+    let bars = '<line x1="4" y1="' + baseY + '" x2="' + (chartW-4) + '" y2="' + baseY + '" class="activity-axis"></line>';
+    days.forEach((d, i)=>{
+      const h = d.count === 0 ? 2 : Math.max(3, (d.count / max) * 90);
+      const x = 6 + i * (barW + barGap);
+      const y = baseY - h;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" class="' + (d.count === 0 ? 'activity-bar-empty' : 'activity-bar') + '"></rect>';
+      if(i % 3 === 0 || i === days.length - 1){
+        bars += '<text x="' + (x + barW/2).toFixed(1) + '" y="' + (baseY + 12) + '" text-anchor="middle" class="activity-label">' + d.label + '</text>';
+      }
+    });
+    $('activityChart').innerHTML = bars;
+  }
+
+  function renderBarRow(label, count, max){
+    const pct = Math.round((count / max) * 100);
+    return '<div class="stat-bar-row">' +
+      '<span class="stat-bar-label">' + escapeHtml(label) + '</span>' +
+      '<div class="stat-bar-track"><div class="stat-bar-fill" style="width:' + pct + '%;"></div></div>' +
+      '<span class="stat-bar-count">' + count + '</span>' +
+    '</div>';
+  }
+
+  $('addContactBtn').addEventListener('click', async ()=>{
+    const name = $('contactName').value.trim();
+    const email = $('contactEmail').value.trim();
+    const notes = $('contactNotes').value.trim();
+    if(!name || !isValidEmail(email)) return;
+    contacts.unshift({ id: uid(), name, email, notes });
+    await saveData({ contacts });
+    renderContacts();
+    $('contactName').value = ''; $('contactEmail').value = ''; $('contactNotes').value = '';
+  });
+
+  function renderContacts(){
+    const list = $('contactsList'); const empty = $('contactsEmpty');
+    if(contacts.length === 0){ list.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    const tagline = cvManual.tagline || $('profileTag').value.trim() || 'job seeker';
+    list.innerHTML = contacts.map(ct => {
+      const defaultSubject = 'Looking for opportunities';
+      const defaultBody = 'Hello ' + ct.name + ',\n\nI hope you are doing well. I am a ' + tagline + ', and I wanted to reach out about any opportunities or recommendations in your network.\n\nYou will find my CV attached. I am happy to talk further if you would like.\n\nBest regards,\n[Your name]';
+      return '<div class="queue-item">' +
+        '<div class="qi-head"><div class="qi-title-block"><div class="qi-title">' + escapeHtml(ct.name) + ' <span>\u2014 ' + escapeHtml(ct.email) + '</span></div>' +
+        (ct.notes ? '<span class="qi-date">' + escapeHtml(ct.notes) + '</span>' : '') + '</div>' +
+        '<button class="btn-delete contact-delete" data-id="'+ct.id+'" type="button" aria-label="Delete">×</button></div>' +
+        '<details class="qi-email-compose">' +
+          '<summary>✉ Prepare an email</summary>' +
+          '<label class="qi-mini-label">Subject</label><input type="text" class="qi-mini-input" id="contact-subj-'+ct.id+'" value="'+escapeHtml(defaultSubject)+'">' +
+          '<label class="qi-mini-label">Message</label><textarea class="qi-mini-input qi-mini-textarea" id="contact-body-'+ct.id+'" rows="6">'+escapeHtml(defaultBody)+'</textarea>' +
+          '<span class="hint">Your current master CV is attached automatically as PDF.</span>' +
+          '<div class="qi-foot"><button class="btn btn-primary btn-sm contact-send" data-id="'+ct.id+'" type="button">Send now</button>' +
+          '<span class="save-status" id="contact-status-'+ct.id+'"></span></div>' +
+        '</details>' +
+      '</div>';
+    }).join('');
+  }
+
+  $('contactsList').addEventListener('click', async (e)=>{
+    const delBtn = e.target.closest('.contact-delete');
+    if(delBtn){
+      contacts = contacts.filter(c => c.id !== delBtn.dataset.id);
+      await saveData({ contacts });
+      renderContacts();
+      return;
+    }
+    const sendBtn = e.target.closest('.contact-send');
+    if(sendBtn){
+      const ct = contacts.find(c => c.id === sendBtn.dataset.id);
+      if(!ct) return;
+      const subjEl = $('contact-subj-'+ct.id), bodyEl = $('contact-body-'+ct.id), statusEl = $('contact-status-'+ct.id);
+      const subject = subjEl.value.trim(), messageBody = bodyEl.value.trim();
+      if(!subject || !messageBody){ statusEl.textContent = 'Subject and message required.'; return; }
+      const cvText = assembleCvText();
+      if(!cvText){ statusEl.textContent = 'Set up your master CV first (document or manual).'; return; }
+      const cvDoc = buildPdfDoc('CV \u2014 ' + ct.name, cvText, false);
+      if(!cvDoc){ statusEl.textContent = 'PDF generator not ready yet.'; return; }
+
+      sendBtn.disabled = true; const original = sendBtn.textContent; sendBtn.textContent = 'Sending…'; statusEl.textContent = '';
+      setBusy(true);
+      try{
+        const res = await fetch('/api/send-email', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({
+            to: ct.email, subject, body: messageBody,
+            cv_pdf_base64: cvDoc.output('datauristring'),
+            cv_filename: 'CV_'+slugify(ct.name)+'.pdf',
+          })
+        });
+        const result = await res.json();
+        if(result.error === 'no_email_config'){ statusEl.textContent = 'Configure your email in Settings first.'; }
+        else if(result.error === 'auth_failed'){ statusEl.textContent = 'Connection refused — check your password in Settings.'; }
+        else if(result.error){ statusEl.textContent = 'Failed (' + result.error + ').'; }
+        else{ statusEl.textContent = '✓ Sent!'; }
+      }catch(e){
+        statusEl.textContent = 'Could not reach the local server.';
+      }finally{
+        setBusy(false);
+      }
+      sendBtn.disabled = false; sendBtn.textContent = original;
+    }
+  });
+
+  init();
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
