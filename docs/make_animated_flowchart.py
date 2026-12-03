@@ -369,13 +369,13 @@ class DaysApplyFlow(Scene):
                        "The model must reply with valid JSON only, so the app can place each part in its own editor.")
         json_lines = [
             "{",
-            '  "exigences_cles": ["PLC programming",',
+            '  "key_requirements": ["PLC programming",',
             '      "Protection settings", "AutoCAD"],',
-            '  "restriction_visa": "",',
-            '  "cv_adapte": "Electrical engineering',
+            '  "visa_restriction": "",',
+            '  "targeted_cv": "Electrical engineering',
             '      graduate with ...",',
-            '  "lettre_motivation": "Dear Hiring',
-            '      Manager, I hope you are well ..."',
+            '  "cover_letter": "Dear Hiring Manager,',
+            '      I hope you are well ..."',
             "}",
         ]
         rows = VGroup(*[text(line.strip(), 13, "#E6E8EB", font=MONO) for line in json_lines])
@@ -455,7 +455,7 @@ class DaysApplyFlow(Scene):
     def step_send(self):
         self.activate(6)
         self.set_panel("Step 7  Send and track",
-                       "Sent with your own email account and an app password, after you check the message.")
+                       "Sent from your own email account after you check it. The tracker then counts sends, replies and interviews.")
         mail = card("Your email account", "SMTP, port 587, app password", BLUE, BLUE_SOFT, 2.8).move_to([2.0, 0.9, 0])
         recipient = card("Recruiter", "address given in the posting", DONE, DONE_SOFT, 2.4).move_to([5.3, 0.9, 0])
         self.play(self.pdfs.animate.arrange(RIGHT, buff=0.2).move_to([-0.75, 0.9, 0]), run_time=0.5)
@@ -472,25 +472,29 @@ class DaysApplyFlow(Scene):
 
         # Tracker with the README demo numbers
         total = sum(DEMO_TRACKER.values())
-        answered = DEMO_TRACKER["Interview"] + DEMO_TRACKER["Offer received"] + DEMO_TRACKER["Rejected"]
+        replies = DEMO_TRACKER["Interview"] + DEMO_TRACKER["Offer received"] + DEMO_TRACKER["Rejected"]
         bars = VGroup()
         for n, (status, count) in enumerate(DEMO_TRACKER.items()):
             y = -0.35 - n * 0.36
             label = text(status, 14, INK).move_to([0.0, y, 0], aligned_edge=RIGHT).shift(RIGHT * 0.9)
-            bar = Rectangle(width=0.5 * count, height=0.22, fill_color=STATUS_COLOURS[status], fill_opacity=0.9,
+            bar = Rectangle(width=0.38 * count, height=0.22, fill_color=STATUS_COLOURS[status], fill_opacity=0.9,
                             stroke_width=0).move_to([1.1, y, 0], aligned_edge=LEFT)
             value = text(str(count), 14, GREY, BOLD).next_to(bar, RIGHT, buff=0.1)
             bars.add(VGroup(label, bar, value))
         title = text("Tracker", 15, GREY, BOLD).next_to(bars, UP, buff=0.15).align_to(bars, LEFT)
-        rate = VGroup(text(f"{answered} of {total} answered", 22, DONE, BOLD),
-                      text("interviews, offers and rejections", 13, GREY),
-                      text(f"{round(answered / total * 100)} % response rate", 18, INK, BOLD))
-        rate.arrange(DOWN, buff=0.1, aligned_edge=LEFT).move_to([5.3, -1.05, 0])
+        summary = VGroup(
+            VGroup(text(str(total), 26, DONE, BOLD), text("applications sent", 15, INK)),
+            VGroup(text(str(replies), 26, DONE, BOLD), text("replies received", 15, INK)),
+            VGroup(text(str(DEMO_TRACKER["Interview"]), 26, DONE, BOLD), text("interviews", 15, INK)),
+        )
+        for row in summary:
+            row.arrange(RIGHT, buff=0.15, aligned_edge=DOWN)
+        summary.arrange(DOWN, buff=0.18, aligned_edge=LEFT).move_to([0, -1.05, 0]).align_to([4.55, 0, 0], LEFT)
         self.play(FadeIn(title), LaggedStart(*[GrowFromEdge(b, LEFT) for b in bars], lag_ratio=0.15), run_time=1.2)
-        self.play(FadeIn(rate, shift=UP * 0.1), run_time=0.5)
-        self.set_counter(f"{round(answered / total * 100)} %", "response rate", DONE)
+        self.play(LaggedStart(*[FadeIn(r, shift=UP * 0.1) for r in summary], lag_ratio=0.3), run_time=0.9)
+        self.set_counter(str(total), "applications in one place", DONE)
         self.wait(2)
-        self.fade_out(self.pdfs, first, second, mail, recipient, bars, title, rate)
+        self.fade_out(self.pdfs, first, second, mail, recipient, bars, title, summary)
 
     def outro(self):
         self.play(*self.box_style(6, "done"), run_time=0.4)
