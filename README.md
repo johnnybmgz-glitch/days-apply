@@ -27,7 +27,7 @@ manim -qh docs/make_animated_flowchart.py DaysApplyFlow
 * **Three ways to bring in a posting.** Paste the text, click **Fetch** on a link (the app reads the page for you on most job sites), or let it **scan your inbox** for job alerts from the last 14 days.
 * **Split screen.** Job sites open inside the same window, next to the app, so you browse on one side and paste on the other.
 * **Send by email.** When a posting gives an application address, the CV and letter are attached as PDF and sent from your own email account, after you review the message.
-* **Tracker and statistics.** Every sent application moves to the tracker, where you set its status (Sent, Interview, Rejected, Offer received, Pending) and see your response rate and activity over the last two weeks.
+* **Tracker and statistics.** Every sent application moves to the tracker, where you set its status (Sent, Interview, Rejected, Offer received, Pending) and see at a glance how many you sent, how many received a reply and how many led to an interview, plus your activity over the last two weeks.
 * **Networking contacts.** A separate tab prepares a short email with your master CV for people who hire or recommend, outside a specific posting.
 * **Free or paid AI.** Works with Google Gemini (free tier, no card) or Anthropic Claude (paid, data not used for training). You choose in Settings.
 
