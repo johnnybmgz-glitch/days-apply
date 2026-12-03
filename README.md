@@ -121,7 +121,7 @@ days-apply/
 
 ## Author
 
-Johnny Lukanka, Electrical Engineering (Honours), Cape Peninsula University of Technology, South Africa.
+Johnny Lukanka, Electrical Engineering (Honours), South Africa.
 
 ## License
 
