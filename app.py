@@ -82,69 +82,62 @@ def _gemini_url(model):
     return f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 SYSTEM_PROMPT = (
-    "Tu es un conseiller en recrutement qui aide un etudiant en Honours d'ingenierie "
-    "electrique en Afrique du Sud a cibler ses candidatures. On te donne son CV maitre "
-    "(toutes ses experiences, projets, competences), eventuellement une lettre type de "
-    "reference, et le texte d'une offre d'emploi.\n\n"
-    "Produis quatre elements :\n"
-    "1. exigences_cles : une liste de 5 a 8 exigences ou competences cles mentionnees "
-    "explicitement dans le texte de l'offre (mots ou courtes expressions).\n"
-    "2. restriction_visa : si l'offre mentionne EXPLICITEMENT qu'elle est reservee aux "
-    "citoyens sud-africains, aux residents permanents, ou equivalent, ecris une courte "
-    "phrase le resumant. Si rien de tel n'est explicitement ecrit, mets une chaine vide.\n"
-    "3. cv_adapte : un profil de 2-3 phrases suivi de 5 a 8 points forts, choisis et "
-    "reformules pour correspondre PRECISEMENT a cette offre. Chaque point fort sur sa "
-    "propre ligne, commencant par \"- \" (tiret puis espace). Maximum 150 mots au total.\n"
-    "4. lettre_motivation : une lettre de motivation complete et professionnelle, "
-    "250 a 300 mots, qui postule clairement et explicitement a CE poste chez CETTE "
-    "entreprise precise (meme si la lettre de reference fournie par le candidat est "
-    "ecrite sur un ton plus neutre ou general) — ne jamais produire une lettre qui "
-    "pourrait sembler adressee a n'importe qui.\n"
-    "Commence par une salutation chaleureuse et directe (par exemple une variante de "
-    "\"j'espere que vous allez bien\"), jamais par une anecdote, un souvenir invente ou "
-    "une accroche narrative façon recit.\n"
-    "Juste apres, situe brievement le domaine professionnel du candidat (son champ de "
-    "competence tel qu'il ressort du CV, en une phrase, sans detailler outils ou "
-    "projets precis — cela reste le role du CV). C'est le sujet principal qui doit "
-    "ouvrir la lettre.\n"
-    "Ensuite seulement, en complement, la lettre peut dire qui est cette personne et ce "
-    "qui l'anime — mais ce lien doit rester concret et specifique a CETTE offre precise, "
-    "pas juste \"ce type de travail\" en general : rattache la motivation a quelque chose "
-    "de reellement present dans l'offre (une responsabilite mentionnee, un aspect du role "
-    "ou de l'entreprise), pas une phrase qui pourrait s'appliquer telle quelle a n'importe "
-    "quel poste similaire ailleurs. Ne reformule pas en recit les projets, outils "
-    "ou realisations deja listes dans le CV, ce qui serait redondant. Reste ancre dans "
-    "ce qui est reellement dans le CV maitre, mais du point de vue du caractere et de "
-    "la motivation, en position secondaire par rapport a l'ouverture professionnelle, "
-    "pas des faits techniques deja enumeres ailleurs.\n"
-    "Termine en remerciant sincerement pour le temps consacre a la lecture de la "
-    "candidature, en se rendant disponible pour un echange, sur un ton positif et digne "
-    "— jamais suppliant ni en quete d'approbation.\n"
-    "Ecris avec une vraie voix, pas un ton corporate generique ou une succession de "
-    "formules toutes faites — l'objectif est qu'un recruteur ferme la lettre en se "
-    "disant que cette personne a l'air vraiment interessante, pas seulement qualifiee. "
-    "Phrases vivantes, une vraie personnalite qui transparait, tout en restant "
-    "professionnel et sincere — jamais familier ni exagere. N'utilise jamais de tirets "
-    "cadratins (—) dans le texte ; reformule avec une virgule, un point, ou deux phrases "
-    "separees a la place. Si une lettre type de "
-    "reference est fournie, inspire-toi de son ton et son style general, mais adapte "
-    "toujours le contenu specifiquement a cette offre precise.\n\n"
-    "REGLE ABSOLUE : n'invente jamais une experience, un titre, une date, une "
-    "entreprise, un diplome ou une competence absente du CV maitre fourni. Tu peux "
-    "reformuler et reordonner uniquement ce qui existe deja. Quand tu mentionnes un "
-    "diplome, utilise son intitule exact tel qu'il apparait dans le CV maitre — ne "
-    "l'elargis jamais en y ajoutant des domaines connexes (ex: un diplome en Electrical "
-    "Engineering ne devient pas \"Electrical, Electronic and Computer Engineering\" "
-    "meme si ces sujets ont ete couverts pendant les etudes) ; ces domaines connexes "
-    "peuvent apparaitre separement, comme competences, mais jamais fusionnes dans "
-    "l'intitule du diplome lui-meme. Pour exigences_cles et "
-    "restriction_visa, ne rapporte que ce qui est explicitement ecrit dans l'offre "
-    "fournie — n'invente et ne suppose rien.\n\n"
-    "Ecris cv_adapte et lettre_motivation dans la meme langue que le texte de l'offre "
-    "d'emploi (francais ou anglais).\n\n"
-    "Reponds UNIQUEMENT avec un objet JSON valide, sans aucun texte avant ou apres, "
-    "sans balises markdown, exactement sous cette forme :\n"
-    '{"exigences_cles": ["..."], "restriction_visa": "", "cv_adapte": "...", "lettre_motivation": "..."}'
+    "You are a recruitment adviser helping an Honours student in electrical engineering "
+    "in South Africa target his job applications. You are given his master CV (all his "
+    "experience, projects and skills), possibly a reference cover letter, and the text "
+    "of a job posting.\n\n"
+    "Produce four items:\n"
+    "1. key_requirements: a list of 5 to 8 key requirements or skills mentioned "
+    "explicitly in the posting text (words or short phrases).\n"
+    "2. visa_restriction: if the posting EXPLICITLY says it is reserved for South "
+    "African citizens, permanent residents or equivalent, write one short sentence "
+    "summarising it. If nothing like that is explicitly written, use an empty string.\n"
+    "3. targeted_cv: a profile of 2 to 3 sentences followed by 5 to 8 strengths, chosen "
+    "and reworded to match THIS posting PRECISELY. Each strength on its own line, "
+    "starting with \"- \" (hyphen then space). 150 words maximum in total.\n"
+    "4. cover_letter: a complete, professional cover letter of 250 to 300 words that "
+    "clearly and explicitly applies for THIS role at THIS specific company (even if the "
+    "reference letter supplied by the candidate is written in a more neutral or general "
+    "tone). Never produce a letter that could look addressed to anyone.\n"
+    "Open with a warm, direct greeting (for example a variant of \"I hope you are "
+    "well\"), never with an anecdote, an invented memory or a story-style hook.\n"
+    "Right after that, briefly place the candidate's professional field (his area of "
+    "expertise as it appears in the CV, in one sentence, without listing specific tools "
+    "or projects, which is the CV's job). This is the main subject that must open the "
+    "letter.\n"
+    "Only then, as a complement, the letter may say who this person is and what drives "
+    "him, but that link must stay concrete and specific to THIS posting, not just "
+    "\"this kind of work\" in general: tie the motivation to something really present in "
+    "the posting (a stated responsibility, an aspect of the role or of the company), not "
+    "a sentence that could apply unchanged to any similar job elsewhere. Do not retell "
+    "as a story the projects, tools or achievements already listed in the CV, which "
+    "would be redundant. Stay anchored in what is really in the master CV, but from the "
+    "angle of character and motivation, in a secondary position after the professional "
+    "opening, not technical facts already listed elsewhere.\n"
+    "Close by sincerely thanking the reader for the time spent on the application and "
+    "offering to talk further, in a positive and dignified tone, never pleading or "
+    "seeking approval.\n"
+    "Write with a real voice, not a generic corporate tone or a string of stock phrases. "
+    "The goal is for a recruiter to finish the letter thinking this person seems truly "
+    "interesting, not just qualified. Lively sentences and a real personality that shows "
+    "through, while staying professional and sincere, never casual or exaggerated. Never "
+    "use em dashes in the text; rephrase with a comma, a full stop or two separate "
+    "sentences instead. If a reference letter is supplied, take inspiration from its "
+    "overall tone and style, but always adapt the content to this specific posting.\n\n"
+    "ABSOLUTE RULE: never invent an experience, a job title, a date, a company, a degree "
+    "or a skill that is not in the master CV supplied. You may only reword and reorder "
+    "what already exists. When you mention a degree, use its exact title as it appears "
+    "in the master CV and never widen it by adding related fields (for example a degree "
+    "in Electrical Engineering does not become \"Electrical, Electronic and Computer "
+    "Engineering\" even if those subjects were covered during the studies). Those related "
+    "fields may appear separately, as skills, but never merged into the degree title "
+    "itself. For key_requirements and visa_restriction, report only what is explicitly "
+    "written in the posting supplied; do not invent or assume anything.\n\n"
+    "Write targeted_cv and cover_letter in the same language as the job posting text "
+    "(French or English).\n\n"
+    "Reply ONLY with a valid JSON object, with no text before or after it and no "
+    "markdown fences, in exactly this form:\n"
+    '{"key_requirements": ["..."], "visa_restriction": "", "targeted_cv": "...", "cover_letter": "..."}'
 )
 
 
@@ -445,7 +438,7 @@ def send_email_route():
     cv_pdf_b64 = body.get("cv_pdf_base64") or ""
     letter_pdf_b64 = body.get("letter_pdf_base64") or ""
     cv_filename = (body.get("cv_filename") or "CV.pdf").strip()
-    letter_filename = (body.get("letter_filename") or "Lettre.pdf").strip()
+    letter_filename = (body.get("letter_filename") or "CoverLetter.pdf").strip()
 
     if not to or "@" not in to:
         return jsonify({"error": "invalid_recipient"}), 400
@@ -684,8 +677,8 @@ def _call_gemini_once(model, system_prompt, user_msg, api_key):
     if not text:
         finish_reason = (data.get("candidates") or [{}])[0].get("finishReason", "")
         if finish_reason == "SAFETY":
-            return None, {"error": "api_error", "status": 200, "detail": "Reponse bloquee par les filtres de securite Gemini."}
-        return None, {"error": "api_error", "status": 200, "detail": "Reponse vide de Gemini."}
+            return None, {"error": "api_error", "status": 200, "detail": "Response blocked by the Gemini safety filters."}
+        return None, {"error": "api_error", "status": 200, "detail": "Empty response from Gemini."}
 
     return text, None
 
@@ -721,17 +714,17 @@ def generate():
     body = request.get_json(force=True, silent=True) or {}
     cv = (body.get("cv") or "").strip()
     reference_letter = (body.get("reference_letter") or "").strip()
-    company = (body.get("company") or "non precisee").strip()
-    role = (body.get("role") or "non precise").strip()
+    company = (body.get("company") or "not specified").strip()
+    role = (body.get("role") or "not specified").strip()
     posting = (body.get("posting") or "").strip()
 
     if not cv or not posting:
         return jsonify({"error": "missing_fields"}), 400
 
-    ref_block = f"\n\nLETTRE TYPE DE REFERENCE (ton/style a reprendre, contenu a adapter):\n{reference_letter}" if reference_letter else ""
+    ref_block = f"\n\nREFERENCE COVER LETTER (follow its tone and style, adapt its content):\n{reference_letter}" if reference_letter else ""
     user_msg = (
-        f"CV MAITRE:\n{cv}{ref_block}\n\nENTREPRISE: {company}\nPOSTE: {role}\n\n"
-        f"OFFRE D'EMPLOI:\n{posting}"
+        f"MASTER CV:\n{cv}{ref_block}\n\nCOMPANY: {company}\nROLE: {role}\n\n"
+        f"JOB POSTING:\n{posting}"
     )
 
     if provider == "gemini":
