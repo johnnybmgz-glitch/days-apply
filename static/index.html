@@ -1940,8 +1940,7 @@
     $('statNegative').textContent = negative;
     const responded = positive + negative;
     if(applications.length > 0){
-      const rate = Math.round((responded / applications.length) * 100);
-      $('statResponseRate').textContent = responded + ' of ' + applications.length + ' answered so far (' + rate + '% response rate). Update each application\'s status as replies come in.';
+      $('statResponseRate').textContent = applications.length + ' sent, ' + responded + ' with a reply so far. Update each application\'s status as replies come in.';
     }
 
     if(lastScanAt === null){
