@@ -8,6 +8,19 @@ Applying for jobs means rewriting the same CV and letter again and again. Days A
 
 The app runs entirely on your own computer. Your CV, your applications and your keys stay in two local files next to the program.
 
+## Animated walkthrough
+
+![Animated walkthrough of how Days Apply prepares an application](docs/how_it_works_animated.gif)
+
+The animation follows one application from start to finish: the master CV, the three ways a posting comes in (including how inbox emails are scored), the request built on your computer, the AI provider, the four JSON fields it must return, the PDFs and the tracker. Scores, model names and file names are taken from `app.py` itself; the CV, company and emails are fictional demo data. A full HD version is in [`docs/how_it_works_animated.mp4`](docs/how_it_works_animated.mp4).
+
+It is drawn by [`docs/make_animated_flowchart.py`](docs/make_animated_flowchart.py) with [Manim](https://www.manim.community/). To render it yourself from the repository root:
+
+```
+pip install -r requirements.txt manim
+manim -qh docs/make_animated_flowchart.py DaysApplyFlow
+```
+
 ## What it does
 
 * **Targeted documents.** For each posting it lists the key requirements, writes a short targeted CV profile with matching strengths, and writes a complete cover letter addressed to that company and role. A strict rule in the prompt forbids inventing any experience, title, date or degree.
@@ -103,7 +116,7 @@ days-apply/
   build_exe.bat       One click Windows build
   days_apply.spec     PyInstaller build settings
   requirements.txt    Python dependencies
-  docs/               Images used in this README
+  docs/               Images and animated flowchart used in this README
 ```
 
 ## Author
