@@ -1621,10 +1621,10 @@
         item.status = 'error'; item.error = 'API error (' + (result.status || '?') + ') — check your key in Settings.';
       } else {
         item.status = 'ready';
-        item.requirements = Array.isArray(result.exigences_cles) ? result.exigences_cles : [];
-        item.restrictionVisa = result.restriction_visa || '';
-        item.cv = result.cv_adapte || '';
-        item.letter = result.lettre_motivation || '';
+        item.requirements = Array.isArray(result.key_requirements) ? result.key_requirements : [];
+        item.restrictionVisa = result.visa_restriction || '';
+        item.cv = result.targeted_cv || '';
+        item.letter = result.cover_letter || '';
       }
     }catch(e){
       item.status = 'error'; item.error = 'Could not reach the local server — check that app.py is still running.';
